@@ -11,6 +11,7 @@ from typing import Any
 ROOT_DIR = Path(__file__).resolve().parents[2]
 
 _DEFAULT_DB = str(ROOT_DIR / "var" / "smartlogistics.db")
+MIN_SECRET_LENGTH = 32  # HS256 key: at least 256 bits (RFC 7518 §3.2)
 _DEFAULT_DIST = str(ROOT_DIR / "frontend" / "dist")
 _DEFAULT_MIGRATIONS = str(ROOT_DIR / "database" / "migrations")
 
@@ -40,9 +41,11 @@ class Config:
     def from_env(cls) -> Config:
         env = os.environ.get("SL_ENV", "development").strip().lower()
         secret = os.environ.get("SL_SECRET_KEY", "").strip()
+        if env == "production" and len(secret) < MIN_SECRET_LENGTH:
+            raise RuntimeError(
+                f"SL_SECRET_KEY must be set to at least {MIN_SECRET_LENGTH} characters when SL_ENV=production"
+            )
         if not secret:
-            if env == "production":
-                raise RuntimeError("SL_SECRET_KEY must be set when SL_ENV=production")
             # Development fallback: random per process, so sessions end when the server restarts.
             secret = secrets.token_urlsafe(48)
         db_path = os.environ.get("SL_DATABASE_PATH", "").strip() or _DEFAULT_DB

@@ -56,6 +56,16 @@ Amounts are stored in centimes (integers) and shown in dirhams (DH).
 
 A returned parcel costs the same handling as a delivered one but earns only the return fee: this is how return-heavy sellers erode the margin (user story US-01).
 
+## Alert rules
+
+| Alert | Rule |
+|---|---|
+| Courier returns | Last 7 intake days, finalised parcels only: the lower bound of the 95 % Wilson interval of the return rate is above 20 % (avoids alerts caused by sampling noise) |
+| Cash gap | A run closed in the last 7 days with declared cash ≠ expected cash (critical from 100 DH) |
+| Overdue claims | Claims still open 48 hours after they were opened |
+| Stuck parcels | Received more than 5 days ago and still neither delivered nor returned |
+| Seller returns | At least 30 parcels in the period and a red return rate (top 3) |
+
 ## Return attribution
 
 See [return-attribution.md](return-attribution.md) for the method, the tests and their limits.

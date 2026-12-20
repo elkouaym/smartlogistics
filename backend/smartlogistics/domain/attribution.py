@@ -23,7 +23,7 @@ from scipy import stats
 from .kpi import wilson_interval
 
 MIN_FINALIZED: Final = 30
-MIN_BENCHMARK: Final = 10
+MIN_BENCHMARK: Final = 30
 MIN_SEGMENT_PARCELS: Final = 5
 ALPHA: Final = 0.05
 Z95: Final = 1.959963984540054
@@ -37,7 +37,7 @@ DIMENSIONS: Final = (
 REQUIRED_COLUMNS: Final = frozenset(
     {"courier_id", "is_return"} | {column for _, key, label, _ in DIMENSIONS for column in (key, label)}
 )
-# Benchmark strata, from the most specific to the broadest.
+# Benchmark strata, from the most specific to the broadest (broader levels use the remaining parcels).
 STRATA: Final = (("sector_id", "seller_id"), ("sector_id",), ("seller_id",))
 
 CAVEAT: Final = (
@@ -86,22 +86,65 @@ def _verdict(code: str, text: str) -> dict[str, str]:
     return {"code": code, "title": title, "severity": severity, "text": text}
 
 
-def _expected_probabilities(mine: pd.DataFrame, others: pd.DataFrame, fallback: float) -> np.ndarray:
-    """Benchmark return probability of each of the courier's parcels, with hierarchical fallback."""
-    expected = np.full(len(mine), np.nan)
-    for keys in STRATA:
-        columns = list(keys)
-        bench = others.groupby(columns, observed=True)["is_return"].agg(n="size", r="sum").reset_index()
+def _expected_probabilities(
+    mine: pd.DataFrame, others: pd.DataFrame, fallback: float
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Benchmark return probability of each of the courier's parcels, with hierarchical fallback.
+
+    Level 1 uses other couriers' parcels of the same district *and* seller. Broader levels
+    (district, then seller, then fleet) are computed on the *remaining* parcels only — those not
+    already used by a level-1 benchmark — so that a high-risk seller matched on its own does not
+    inflate the district rate applied to the courier's other parcels.
+
+    Returns the probabilities, the size of the benchmark each one comes from, and a stratum key
+    (used to add the benchmark's own sampling uncertainty to the variance of the expectation).
+    """
+    size = len(mine)
+    expected = np.full(size, np.nan)
+    bench_n = np.zeros(size)
+    strata = np.full(size, "fleet", dtype=object)
+
+    def fill(source: pd.DataFrame, columns: list[str]) -> pd.DataFrame:
+        bench = source.groupby(columns, observed=True)["is_return"].agg(n="size", r="sum").reset_index()
         bench = bench[bench["n"] >= MIN_BENCHMARK]
         if bench.empty:
-            continue
+            return bench
         bench = bench.assign(p=bench["r"] / bench["n"])
-        merged = mine[columns].merge(bench[columns + ["p"]], on=columns, how="left")
+        merged = mine[columns].merge(bench[columns + ["p", "n"]], on=columns, how="left")
         values = merged["p"].to_numpy(dtype=float)
-        fill = np.isnan(expected) & ~np.isnan(values)
-        expected[fill] = values[fill]
-    expected[np.isnan(expected)] = fallback
-    return expected
+        target = np.isnan(expected) & ~np.isnan(values)
+        expected[target] = values[target]
+        bench_n[target] = merged["n"].to_numpy(dtype=float)[target]
+        labels = merged[columns].astype(str).agg("|".join, axis=1).to_numpy(dtype=object)
+        strata[target] = ["/".join(columns) + ":" + label for label in labels[target]]
+        return bench
+
+    finest = list(STRATA[0])
+    matched = fill(others, finest)
+    if matched.empty:
+        rest = others
+    else:
+        flag = others[finest].merge(matched[finest].assign(_used=1), on=finest, how="left")["_used"]
+        rest = others[flag.isna().to_numpy()]
+    for keys in STRATA[1:]:
+        fill(rest, list(keys))
+    missing = np.isnan(expected)
+    if len(rest) >= MIN_BENCHMARK:
+        expected[missing] = float(rest["is_return"].mean())
+        bench_n[missing] = len(rest)
+    else:
+        expected[missing] = fallback
+        bench_n[missing] = len(others)
+    return expected, bench_n, strata
+
+
+def _expectation_variance(probabilities: np.ndarray, bench_n: np.ndarray, strata: np.ndarray) -> float:
+    """Var(observed − expected) ≈ Σ p(1 − p) + Σ_strata m² · p(1 − p) / n_benchmark (delta method)."""
+    outcome_variance = float((probabilities * (1 - probabilities)).sum())
+    table = pd.DataFrame({"stratum": strata, "p": probabilities, "n": bench_n})
+    grouped = table.groupby("stratum").agg(m=("p", "size"), p=("p", "first"), n=("n", "first"))
+    benchmark_variance = float((grouped["m"] ** 2 * grouped["p"] * (1 - grouped["p"]) / grouped["n"]).sum())
+    return outcome_variance + benchmark_variance
 
 
 def _chi_square(counts: pd.DataFrame, title: str) -> dict[str, Any]:
@@ -255,7 +298,7 @@ def analyze_courier(frame: pd.DataFrame, courier_id: int, courier_name: str | No
             f"Il faut au moins {MIN_FINALIZED} colis finalisés pour le livreur et pour le reste de la flotte "
             f"(actuellement {n} et {n_o}). Élargissez la période.",
         )
-        return _clean(result)  # type: ignore[no-any-return]
+        return _clean(result)
 
     pooled = (r + r_o) / (n + n_o)
     se = math.sqrt(pooled * (1 - pooled) * (1 / n + 1 / n_o))
@@ -263,9 +306,9 @@ def analyze_courier(frame: pd.DataFrame, courier_id: int, courier_name: str | No
     p_raw = float(2 * stats.norm.sf(abs(z_raw)))
     result["raw_test"] = {"difference": rate - fleet_rate, "z": z_raw, "p_value": p_raw}
 
-    probabilities = _expected_probabilities(mine, others, fleet_rate)
+    probabilities, bench_n, strata = _expected_probabilities(mine, others, fleet_rate)
     expected = float(probabilities.sum())
-    sd = math.sqrt(float((probabilities * (1 - probabilities)).sum()))
+    sd = math.sqrt(_expectation_variance(probabilities, bench_n, strata))
     z_adj = (r - expected) / sd if sd > 0 else 0.0
     p_adj = float(2 * stats.norm.sf(abs(z_adj)))
     srr = r / expected if expected > 0 else None
@@ -319,4 +362,4 @@ def analyze_courier(frame: pd.DataFrame, courier_id: int, courier_name: str | No
             f"L'écart vient surtout des vendeurs et secteurs qui lui sont confiés.{top}",
         )
     result["verdict"] = verdict
-    return _clean(result)  # type: ignore[no-any-return]
+    return _clean(result)

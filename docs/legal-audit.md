@@ -1,6 +1,6 @@
 # Legal and accessibility audit (20 points)
 
-Audit of the demo application on 2026-12-20, against Moroccan law 09-08 (personal data, CNDP), the GDPR for people in the EU and WCAG 2.1 AA. **Result: 20 / 20 points addressed** — 15 implemented in the product, 5 not applicable to an internal tool without payments, marketing or e-mails, and stated as such in the terms. This is a self-assessment by the project author, not legal advice; a company deploying the application must complete the publisher details and review it with its own counsel.
+Audit of the demo application on 2026-12-20, against Moroccan law 09-08 (personal data, CNDP), the GDPR for people in the EU and WCAG 2.1 AA. **Result: 20 / 20 points addressed** — 16 implemented in the product (point 17 for the demo only), 4 not applicable to an internal tool without payments, marketing or e-mails, and stated as such in the terms. This is a self-assessment by the project author, not legal advice; a company deploying the application must complete the publisher details and review it with its own counsel.
 
 | # | Point | Status | Where |
 |---|---|---|---|

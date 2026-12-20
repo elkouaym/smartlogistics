@@ -9,6 +9,7 @@ from pydantic import BaseModel
 
 from ..schemas import (
     AnonymizeIn,
+    DemoLoginIn,
     AttributionQuery,
     ClaimCreateIn,
     ClaimQuery,
@@ -34,6 +35,8 @@ Body = type[BaseModel] | str | None
 # (method, path, summary, tag, body model, query model, authenticated)
 ENDPOINTS: list[tuple[str, str, str, str, Body, type[BaseModel] | None, bool]] = [
     ("post", "/auth/login", "Sign in (sets the session and CSRF cookies)", "Auth", LoginIn, None, False),
+    ("post", "/auth/demo", "One-click sign-in on a demo account (demo mode only)", "Auth", DemoLoginIn, None, False),
+    ("get", "/meta", "Public facts for the sign-in page (demo mode, demo accounts)", "Auth", None, None, False),
     ("post", "/auth/logout", "Sign out", "Auth", None, None, True),
     ("get", "/auth/me", "Current user", "Auth", None, None, True),
     ("get", "/reference", "Lists for forms and filters (scoped to the user's agency)", "Reference", None, None, True),

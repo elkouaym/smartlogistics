@@ -57,3 +57,24 @@ def test_security_headers_are_set(api: ApiClient) -> None:
     assert "default-src 'self'" in response.headers["Content-Security-Policy"]
     assert response.headers["X-Content-Type-Options"] == "nosniff"
     assert response.headers["X-Frame-Options"] == "DENY"
+
+
+def test_demo_login_only_for_demo_accounts(api: ApiClient) -> None:
+    meta = api.get("/api/v1/meta").get_json()
+    assert meta["demo_mode"] is True and len(meta["demo_accounts"]) == 3
+    response = api.client.post("/api/v1/auth/demo", json={"email": "dispatch.casa@smartlogistics.example"})
+    assert response.status_code == 200 and response.get_json()["user"]["role"] == "DISPATCHER"
+    assert api.client.post("/api/v1/auth/demo", json={"email": "someone@gmail.com"}).status_code == 404
+
+
+def test_demo_login_is_disabled_outside_demo_mode(app: object, db_path: object, tmp_path: object) -> None:
+    from pathlib import Path
+
+    from smartlogistics import create_app
+    from smartlogistics.config import Config
+
+    prod_like = create_app(Config(env="test", database_path=str(db_path), secret_key="s" * 48, demo_mode=False,
+                                  frontend_dist=str(Path(str(tmp_path)) / "none")))
+    client = prod_like.test_client()
+    assert client.post("/api/v1/auth/demo", json={"email": ADMIN}).status_code == 404
+    assert client.get("/api/v1/meta").get_json() == {"demo_mode": False, "demo_accounts": []}

@@ -29,6 +29,10 @@ class LoginIn(BodyModel):
     password: str = Field(min_length=1, max_length=200)
 
 
+class DemoLoginIn(BodyModel):
+    email: str = Field(min_length=3, max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
 # --- shared queries -------------------------------------------------------------------------
 
 

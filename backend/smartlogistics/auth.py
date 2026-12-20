@@ -18,7 +18,7 @@ ACCESS_COOKIE = "sl_session"
 CSRF_COOKIE = "sl_csrf"
 CSRF_HEADER = "X-CSRF-Token"
 UNSAFE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
-CSRF_EXEMPT_PATHS = frozenset({"/api/v1/auth/login"})
+CSRF_EXEMPT_PATHS = frozenset({"/api/v1/auth/login", "/api/v1/auth/demo"})
 
 ADMIN, MANAGER, DISPATCHER = "ADMIN", "MANAGER", "DISPATCHER"
 FINANCE_ROLES = frozenset({ADMIN, MANAGER})

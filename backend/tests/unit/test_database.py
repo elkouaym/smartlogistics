@@ -92,3 +92,32 @@ def test_seed_is_deterministic_and_consistent(tmp_path: Path) -> None:
     assert open_on_run == 0
     with pytest.raises(RuntimeError):
         seed_database(a, anchor=date(2026, 12, 19), password="Seed-Password-1")
+
+
+def _check_list(conn: sqlite3.Connection, table: str, column: str) -> set[str]:
+    """Values allowed by `CHECK (column IN (...))` in the table's SQL."""
+    import re
+
+    sql = conn.execute("SELECT sql FROM sqlite_master WHERE name = ?", (table,)).fetchone()[0]
+    match = re.search(rf"CHECK \({column} IN \(([^)]*)\)\)", sql)
+    assert match, f"no CHECK list for {table}.{column}"
+    return set(re.findall(r"'([A-Z_]+)'", match.group(1)))
+
+
+def test_schema_value_lists_match_the_python_enums(conn: sqlite3.Connection) -> None:
+    from smartlogistics.domain.catalog import ClaimStatus, ClaimType, ExpenseCategory, RunStatus, Vehicle
+    from smartlogistics.domain.statuses import FailureReason, ParcelStatus, ReturnReason, StopOutcome
+
+    expected = {
+        ("parcels", "status"): ParcelStatus,
+        ("parcels", "return_reason"): ReturnReason,
+        ("run_stops", "outcome"): StopOutcome,
+        ("run_stops", "failure_reason"): FailureReason,
+        ("delivery_runs", "status"): RunStatus,
+        ("couriers", "vehicle"): Vehicle,
+        ("claims", "type"): ClaimType,
+        ("claims", "status"): ClaimStatus,
+        ("expenses", "category"): ExpenseCategory,
+    }
+    for (table, column), enum in expected.items():
+        assert _check_list(conn, table, column) == {member.value for member in enum}, f"{table}.{column}"

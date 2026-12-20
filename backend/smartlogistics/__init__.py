@@ -21,6 +21,7 @@ def create_app(config: Config | None = None) -> Flask:
     app.config["SL"] = cfg
     app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024  # 2 MB: CSV imports and JSON bodies
     app.json.sort_keys = False  # type: ignore[attr-defined]
+    app.json.ensure_ascii = False  # type: ignore[attr-defined]  # French text as UTF-8, not \u escapes
 
     if not logging.getLogger().handlers:
         logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")

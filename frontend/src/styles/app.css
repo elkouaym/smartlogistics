@@ -123,9 +123,9 @@ table { border-collapse: collapse; width: 100%; }
 .topbar { position: sticky; top: 0; z-index: 20; min-height: var(--topbar); display: flex; align-items: center; gap: var(--s3); padding: var(--s2) var(--s5); background: color-mix(in srgb, var(--plane) 92%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--rule); }
 .topbar .menu-btn { display: none; }
 .topbar-filters { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; margin-left: auto; }
-.topbar-select { width: auto; min-width: 180px; }
+.topbar .topbar-select { width: auto; min-width: 180px; }
 .demo-flag { font-size: 13px; color: var(--warn-ink); background: var(--warn-bg); border-radius: var(--r-chip); padding: 2px var(--s2); white-space: nowrap; }
-main { padding: var(--s5); display: flex; flex-direction: column; gap: var(--s5); max-width: 1440px; width: 100%; outline: none; }
+main { padding: var(--s5); display: flex; flex-direction: column; gap: var(--s5); width: 100%; outline: none; }
 .footer { margin-top: auto; padding: var(--s4) var(--s5); border-top: 1px solid var(--rule); font-size: 13px; color: var(--ink-2); display: flex; gap: var(--s4); flex-wrap: wrap; }
 .footer a { color: var(--ink-2); }
 
@@ -341,7 +341,7 @@ dialog.dialog.drawer[open] { animation: slide var(--t-med) ease-out; }
 .demo-accounts { display: flex; flex-direction: column; gap: var(--s2); }
 .demo-account { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s3); border: 1px solid var(--rule); border-radius: var(--r-panel); background: var(--surface); cursor: pointer; text-align: left; transition: border-color var(--t-fast); }
 .demo-account:hover { border-color: var(--brand); }
-.divider { display: flex; align-items: center; gap: var(--s3); color: var(--ink-3); font-size: 13px; }
+.divider { display: flex; align-items: center; gap: var(--s3); color: var(--ink-2); font-size: 13px; }
 .divider::before, .divider::after { content: ""; flex: 1; border-top: 1px solid var(--rule); }
 
 /* ---------- legal ---------- */
@@ -362,7 +362,7 @@ dialog.dialog.drawer[open] { animation: slide var(--t-med) ease-out; }
 .public-shell { min-height: 100vh; display: flex; flex-direction: column; }
 .public-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s3) var(--s5); background: var(--surface); border-bottom: 1px solid var(--rule); }
 .public-head .brand { border-bottom: 0; padding: 0; }
-.public-shell main { margin: 0 auto; }
+.public-shell main { max-width: 1100px; margin: 0 auto; }
 .login-side .small { color: #a3b2bd; }
 
 /* ---------- responsive ---------- */
@@ -376,8 +376,8 @@ dialog.dialog.drawer[open] { animation: slide var(--t-med) ease-out; }
 }
 @media (max-width: 1023px) {
   .shell { grid-template-columns: minmax(0, 1fr); background: none; }
-  .sidebar { position: fixed; inset: 0 auto 0 0; width: min(300px, 86vw); z-index: 50; transform: translateX(-100%); transition: transform var(--t-med); box-shadow: var(--shadow-pop); }
-  .sidebar[data-open="true"] { transform: none; }
+  .sidebar { position: fixed; inset: 0 auto 0 0; width: min(300px, 86vw); z-index: 50; transform: translateX(-100%); visibility: hidden; transition: transform var(--t-med), visibility 0s linear var(--t-med); }
+  .sidebar[data-open="true"] { transform: none; visibility: visible; transition: transform var(--t-med); box-shadow: var(--shadow-pop); }
   .sidebar-scrim { position: fixed; inset: 0; background: var(--overlay); z-index: 40; }
   .topbar .menu-btn { display: inline-grid; }
   .topbar { padding: var(--s2) var(--s4); }
@@ -391,12 +391,13 @@ dialog.dialog.drawer[open] { animation: slide var(--t-med) ease-out; }
   .waybill-cell { border-right: 0; border-top: 1px solid var(--rule); }
   .waybill-cell:nth-child(odd) { border-right: 1px solid var(--rule); }
   .waybill-cell:nth-child(-n + 2) { border-top: 0; }
+  .waybill-cell:last-child:nth-child(odd) { grid-column: 1 / -1; border-right: 0; }
   .waybill-value { font-size: 24px; }
   .form-grid { grid-template-columns: minmax(0, 1fr); }
   .filters .field, .filters .field.wide { width: 100%; }
   .topbar { flex-wrap: wrap; row-gap: var(--s2); }
   .topbar-filters { width: 100%; margin-left: 0; flex-wrap: nowrap; }
-  .topbar-select { flex: 1 1 0; min-width: 0; }
+  .topbar .topbar-select { flex: 1 1 0; min-width: 0; }
   .topbar-filters .icon-btn { flex: none; }
   .pointage-row { grid-template-columns: minmax(0, 1fr); }
   .cash-summary { grid-template-columns: minmax(0, 1fr); }

@@ -33,8 +33,14 @@ async function writeIndex(metafile) {
   const js = outputs.find((file) => /^assets\/app(-[A-Z0-9]+)?\.js$/i.test(file));
   const css = outputs.find((file) => /^assets\/app(-[A-Z0-9]+)?\.css$/i.test(file));
   if (!js || !css) throw new Error("Build outputs not found");
+  // Preload the two faces used above the fold so text does not reflow when the font arrives.
+  const fonts = outputs.filter((file) => /FiraSans-(Regular|SemiBold)-[A-Z0-9]+\.woff$/i.test(file));
+  const preload = fonts.map((file) => `<link rel="preload" href="/${file}" as="font" type="font/woff" crossorigin />`).join("\n    ");
   const template = await readFile("index.html", "utf8");
-  const html = template.replace("%APP_CSS%", `/${css}`).replace("%APP_JS%", `/${js}`);
+  const html = template
+    .replace("%APP_CSS%", `/${css}`)
+    .replace("%APP_JS%", `/${js}`)
+    .replace("<!-- %FONT_PRELOAD% -->", preload);
   await writeFile(path.join(outdir, "index.html"), html);
 }
 

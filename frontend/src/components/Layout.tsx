@@ -1,5 +1,5 @@
 // Application shell: sidebar navigation, top bar with the global filters, footer with legal links.
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { useAuth, useUser } from "../app/auth";
 import { useFilters, useReference } from "../app/data";
@@ -196,9 +196,17 @@ export function Footer() {
 
 export function Shell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const wasOpen = useRef(false);
   const { location } = useRouter();
   useEffect(() => setMenuOpen(false), [location.path]);
   useEffect(() => {
+    if (menuOpen) {
+      // Move focus into the drawer; Escape closes it and focus returns to the menu button.
+      document.querySelector<HTMLElement>(".sidebar .nav-link")?.focus();
+    } else if (wasOpen.current) {
+      document.querySelector<HTMLElement>(".menu-btn button")?.focus();
+    }
+    wasOpen.current = menuOpen;
     if (!menuOpen) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setMenuOpen(false);

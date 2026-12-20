@@ -271,7 +271,7 @@ Measured on the demo data (about 24,000 parcels) on a 2-core development machine
 | Parcels | 96 ms | 0.090 |
 | Return analysis | 152 ms | 0.040 |
 
-Bundle: 99 KiB of JavaScript and 6 KiB of CSS after gzip; three font files of about 26 KiB each, served from the same origin.
+Bundle: 99 KiB of JavaScript and 6 KiB of CSS after gzip for the application; three font files of about 26 KiB each, served from the same origin. The animated 3D illustration on the sign-in page is a separate lazy chunk (about 276 KiB gzip, three.js included) plus roughly 1.3 MB of models and textures, loaded only on screens 900 px wide or more, never on phones, and not by the application itself.
 
 ## Technical Decisions
 

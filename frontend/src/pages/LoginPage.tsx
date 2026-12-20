@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "../app/auth";
 import { Link } from "../app/router";
 import { BrandMark, Icon } from "../components/Icon";
+import { LoginScene } from "../components/LoginScene";
 import { Button, Callout, Field } from "../components/ui";
 import { api, ApiError } from "../lib/api";
 import type { Meta } from "../lib/types";
@@ -52,6 +53,7 @@ export function LoginPage() {
         <div className="stack" style={{ gap: 20 }}>
           <h1>Livraisons, retours et caisse, agence par agence.</h1>
           <p>Suivez chaque colis payé à la livraison, préparez les tournées, rapprochez la caisse des livreurs et comprenez d'où viennent les retours.</p>
+          <div className="login-scene-slot"><LoginScene /></div>
           <div className="login-label" aria-label="Seuils de pilotage utilisés">
             <div>
               <div className="k">Livraison visée</div>

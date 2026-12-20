@@ -13,6 +13,7 @@ const options = {
   bundle: true,
   outdir: path.join(outdir, "assets"),
   format: "esm",
+  splitting: true,
   target: ["es2022", "chrome115", "firefox115", "safari16"],
   jsx: "automatic",
   minify: !watch,

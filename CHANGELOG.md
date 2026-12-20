@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Sign-in page: animated 3D illustration of a delivery van on an avenue (three.js, self-hosted models, lazy-loaded, desktop only). It has a visible pause button, honours `prefers-reduced-motion`, pauses when hidden or off screen, and falls back to nothing when WebGL is unavailable. Authentication logic and the Content-Security-Policy are unchanged.
+
 ## [0.1.0] — 2026-12-20
 
 First release.

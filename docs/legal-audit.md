@@ -13,8 +13,8 @@ Audit of the demo application on 2026-12-20, against Moroccan law 09-08 (persona
 | 7 | No unproven claims | Done | No "n°1" or invented figures; market figures in the README cite their sources |
 | 8 | Terms of use | Done | `/conditions` |
 | 9 | Refund / cancellation policy | Not applicable | Stated in the terms: no payment, subscription or purchase |
-| 10 | Third-party SDK audit | Done | Zero third-party request: fonts self-hosted, no CDN, no analytics, no maps or embeds (enforced by CSP) |
-| 11 | Alternative text | Done | No content image; charts are `role="img"` with a text summary and a table view; decorative icons are `aria-hidden` |
+| 10 | Third-party SDK audit | Done | Zero third-party request: fonts self-hosted, no CDN, no analytics, no maps or embeds (enforced by CSP). The sign-in illustration bundles three.js 0.187.0 (MIT) and its own 3D models from the same origin; the strict CSP was not relaxed |
+| 11 | Alternative text | Done | No content image; charts are `role="img"` with a text summary and a table view; decorative icons are `aria-hidden`; the sign-in 3D scene is a `role="img"` canvas with a text description and a visible pause button, and respects `prefers-reduced-motion` |
 | 12 | Form consents per purpose | Not applicable | No marketing or optional processing; forms serve the delivery contract. Recipient fields carry a minimisation hint |
 | 13 | Data minimisation | Done | Recipient: name, phone, address only; no ID card, no e-mail; audit log stores counts, never phone numbers |
 | 14 | Colour contrast AA | Done | Measured by `e2e/test_accessibility.py` on 10 pages in light and dark themes (4.5:1 text, 3:1 large text) |
@@ -22,5 +22,5 @@ Audit of the demo application on 2026-12-20, against Moroccan law 09-08 (persona
 | 16 | Keyboard navigation | Done | Skip link, visible focus, logical order, Escape closes dialogs and the phone menu, arrow keys in tabs, table rows open with Enter; covered by an end-to-end test |
 | 17 | Company / publisher details | Done for the demo | `/mentions-legales`: author and contact; explains that an operating company must add its name, address, ICE and RC |
 | 18 | Unsubscribe | Not applicable | No newsletter or commercial e-mail is sent; stated in the terms |
-| 19 | Font and image licences | Done | Fira Sans under SIL OFL 1.1 credited in the legal notice and `LICENSE`; icons drawn for the project |
+| 19 | Font and image licences | Done | Fira Sans under SIL OFL 1.1 credited in the legal notice and `LICENSE`; icons drawn for the project; the 3D van and parcel models were built procedurally for the project (no third-party asset); three.js is MIT-licensed |
 | 20 | Data deletion request | Done | Admin anonymisation (`POST /api/v1/privacy/anonymize`, Settings page); 30-day response commitment in the policy |

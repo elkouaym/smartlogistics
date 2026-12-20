@@ -1,0 +1,17 @@
+.git
+.github
+.venv
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.mypy_cache
+**/node_modules
+frontend/dist
+var
+**/*.db
+**/*.db-wal
+**/*.db-shm
+.env
+.env.*
+docs
+e2e

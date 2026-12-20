@@ -1,0 +1,23 @@
+# Local production-like run: docker compose up --build, then open http://localhost:8000
+# Put SL_SECRET_KEY in a .env file next to this file (see .env.example); it is never committed.
+services:
+  app:
+    build: .
+    image: smartlogistics:0.1.0
+    ports:
+      - "8000:8000"
+    environment:
+      SL_ENV: production
+      SL_SECRET_KEY: ${SL_SECRET_KEY:?Set SL_SECRET_KEY in .env}
+      # Keep false for http://localhost; set true behind HTTPS.
+      SL_COOKIE_SECURE: ${SL_COOKIE_SECURE:-false}
+      # Demo mode: fictional data and one-click demo accounts. Turn both off for real use.
+      SL_DEMO_MODE: ${SL_DEMO_MODE:-true}
+      SL_SEED_DEMO: ${SL_SEED_DEMO:-true}
+      SL_SEED_DEMO_PASSWORD: ${SL_SEED_DEMO_PASSWORD:-Demo!2026}
+    volumes:
+      - smartlogistics-data:/app/var
+    restart: unless-stopped
+
+volumes:
+  smartlogistics-data:

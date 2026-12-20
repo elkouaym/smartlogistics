@@ -206,7 +206,7 @@ def alerts(conn: sqlite3.Connection, user: CurrentUser, q: PeriodQuery) -> dict[
                 "type": "CASH_GAP",
                 "severity": "critical" if abs(cents) >= 10_000 else "warning",
                 "title": f"Écart de caisse de {mad(cents)}",
-                "detail": f"Tournée du {date.fromisoformat(gap['run_date']).strftime('%d/%m/%Y')} — {gap['courier_name']}.",
+                "detail": f"Tournée du {date.fromisoformat(gap['run_date']).strftime('%d/%m/%Y')}, livreur {gap['courier_name']}",
                 "link": f"/tournees/{gap['id']}",
             }
         )

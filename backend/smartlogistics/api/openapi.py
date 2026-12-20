@@ -39,6 +39,7 @@ ENDPOINTS: list[tuple[str, str, str, str, Body, type[BaseModel] | None, bool]] =
     ("get", "/meta", "Public facts for the sign-in page (demo mode, demo accounts)", "Auth", None, None, False),
     ("post", "/auth/logout", "Sign out", "Auth", None, None, True),
     ("get", "/auth/me", "Current user", "Auth", None, None, True),
+    ("get", "/auth/session", "Current session (user or null, never 401)", "Auth", None, None, False),
     ("get", "/reference", "Lists for forms and filters (scoped to the user's agency)", "Reference", None, None, True),
     ("get", "/parcels", "Search parcels (filters, sort, pagination)", "Parcels", None, ParcelQuery, True),
     ("post", "/parcels", "Register a parcel", "Parcels", ParcelCreateIn, None, True),

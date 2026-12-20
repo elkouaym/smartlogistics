@@ -115,3 +115,15 @@ def test_closing_a_seeded_in_progress_run(dispatcher: ApiClient) -> None:
         "declared_cash_cents": expected,
         "stops": [{"parcel_id": s["parcel_id"], "outcome": "DELIVERED"} for s in stops]}).get_json()
     assert closed["summary"]["cash_gap_cents"] == 0 and closed["summary"]["delivered"] == len(stops)
+
+
+def test_planning_skips_couriers_already_on_the_road(dispatcher: ApiClient) -> None:
+    courier = _couriers(dispatcher)[0]
+    parcel = _received_parcel(dispatcher)
+    run = _plan(dispatcher, courier["id"], [parcel["id"]]).get_json()["run"]
+    assert dispatcher.post(f"/api/v1/runs/{run['id']}/start").status_code == 200
+    _received_parcel(dispatcher)  # something left to plan today
+    board = dispatcher.get("/api/v1/runs/planning").get_json()
+    entry = next(c for c in board["couriers"] if c["id"] == courier["id"])
+    assert entry["available"] is False
+    assert all(g["suggested_courier_id"] != courier["id"] for g in board["groups"])

@@ -1,8 +1,8 @@
-"""POST /auth/login · POST /auth/logout · GET /auth/me"""
+"""POST /auth/login · POST /auth/demo · POST /auth/logout · GET /auth/me · GET /auth/session · GET /meta"""
 
 from __future__ import annotations
 
-from flask import Response, current_app, jsonify, request
+from flask import Response, current_app, g, jsonify, request
 
 from ..auth import ACCESS_COOKIE, CSRF_COOKIE, CurrentUser, current_user, require_auth
 from ..db import get_db
@@ -58,8 +58,15 @@ def demo_login() -> Response:
 @api_bp.get("/meta")
 def meta() -> Response:
     """Public facts the sign-in page needs before authentication."""
-    return jsonify({"demo_mode": current_app.config["SL"].demo_mode, "demo_accounts": auth_service.DEMO_ACCOUNTS
-                    if current_app.config["SL"].demo_mode else []})
+    demo = current_app.config["SL"].demo_mode
+    return jsonify({"demo_mode": demo, "demo_accounts": auth_service.DEMO_ACCOUNTS if demo else []})
+
+
+@api_bp.get("/auth/session")
+def session() -> Response:
+    """Who is signed in: answers 200 with a null user instead of 401, so the app can ask on start-up."""
+    user: CurrentUser | None = g.get("user")
+    return jsonify({"user": user.to_dict() if user else None})
 
 
 @api_bp.post("/auth/logout")

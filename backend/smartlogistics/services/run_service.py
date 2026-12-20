@@ -106,6 +106,9 @@ def planning(conn: sqlite3.Connection, user: CurrentUser, q: PlanningQuery) -> d
         raise not_found("Agence")
     run_date = q.run_date or clock.today()
     load = repo.planned_load(conn, agency_id, run_date)
+    day_runs = repo.runs_for_date(conn, agency_id, run_date)
+    # A courier whose run of the day has started can take no more parcels that day.
+    busy = {int(r["courier_id"]) for r in day_runs if r["status"] != RunStatus.PLANNED}
     coverage: dict[int, list[tuple[int, int]]] = defaultdict(list)  # sector → [(priority, courier)]
     courier_sectors: dict[int, list[int]] = defaultdict(list)
     for item in ref.coverage(conn, agency_id):
@@ -125,6 +128,7 @@ def planning(conn: sqlite3.Connection, user: CurrentUser, q: PlanningQuery) -> d
                 "capacity": VEHICLE_CAPACITY[vehicle],
                 "planned": load.get(c["id"], 0),
                 "sector_ids": courier_sectors.get(c["id"], []),
+                "available": c["id"] not in busy,
             }
         )
     groups: dict[int, dict[str, Any]] = {}
@@ -149,7 +153,7 @@ def planning(conn: sqlite3.Connection, user: CurrentUser, q: PlanningQuery) -> d
         candidates = [
             (priority, projected.get(cid, 0) / capacity[cid], cid)
             for priority, cid in coverage.get(sector_id, [])
-            if cid in capacity
+            if cid in capacity and cid not in busy
         ]
         suggestion = min(candidates)[2] if candidates else None
         group["suggested_courier_id"] = suggestion
@@ -160,7 +164,7 @@ def planning(conn: sqlite3.Connection, user: CurrentUser, q: PlanningQuery) -> d
         "agency_id": agency_id,
         "couriers": couriers,
         "groups": list(groups.values()),
-        "runs": [_run_dto(r) for r in repo.runs_for_date(conn, agency_id, run_date)],
+        "runs": [_run_dto(r) for r in day_runs],
     }
 
 

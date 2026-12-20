@@ -78,3 +78,15 @@ def test_demo_login_is_disabled_outside_demo_mode(app: object, db_path: object, 
     client = prod_like.test_client()
     assert client.post("/api/v1/auth/demo", json={"email": ADMIN}).status_code == 404
     assert client.get("/api/v1/meta").get_json() == {"demo_mode": False, "demo_accounts": []}
+
+
+def test_session_answers_without_error_when_signed_out(api: ApiClient) -> None:
+    response = api.get("/api/v1/auth/session")
+    assert response.status_code == 200
+    assert response.get_json() == {"user": None}
+
+
+def test_session_returns_the_signed_in_user(admin: ApiClient) -> None:
+    response = admin.get("/api/v1/auth/session")
+    assert response.status_code == 200
+    assert response.get_json()["user"]["role"] == "ADMIN"

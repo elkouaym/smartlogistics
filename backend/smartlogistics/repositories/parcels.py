@@ -203,14 +203,20 @@ def add_history(
     )
 
 
+def _digits(phone: str) -> str:
+    return "".join(ch for ch in phone if ch.isdigit() or ch == "+")
+
+
 def anonymize_by_phone(conn: sqlite3.Connection, phone: str, at: str) -> int:
+    """Replace the recipient's details on all their parcels. Spaces, dots and dashes are ignored."""
     cursor = conn.execute(
         """UPDATE parcels
            SET recipient_name = 'Destinataire anonymisé',
                recipient_phone = 'ANON-' || id,
                recipient_address = 'Adresse supprimée',
                anonymized_at = ?, updated_at = ?
-           WHERE recipient_phone = ? AND anonymized_at IS NULL""",
-        (at, at, phone.strip()),
+           WHERE REPLACE(REPLACE(REPLACE(recipient_phone, ' ', ''), '.', ''), '-', '') = ?
+             AND anonymized_at IS NULL""",
+        (at, at, _digits(phone)),
     )
     return cursor.rowcount

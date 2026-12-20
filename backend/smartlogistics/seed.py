@@ -129,6 +129,35 @@ FIRST_NAMES = [
     "Mehdi", "Anas", "Bilal", "Karim", "Rachid", "Hassan", "Adil", "Yassine", "Ismail", "Othmane",
 ]
 STREETS = ["des Orangers", "des Écoles", "Al Amal", "des Palmiers", "du Marché", "des Jasmins", "Al Wahda", "des Figuiers"]
+
+# Cosmetic address styles (Moroccan formats). Generated from a separate generator so that the main
+# random stream, and therefore every figure of the dataset, stays identical.
+ROAD_NAMES = ["Mohammed V", "Hassan II", "Al Massira", "Ibn Batouta", "Al Qods", "Allal Ben Abdellah", "Moulay Youssef",
+              "Oum Rabii", "Ibn Sina", "Al Inbiaât", "Annakhil", "Al Yassamine", "Abou Bakr Seddik", "Al Fida"]
+RESIDENCES = ["Al Andalous", "Les Jardins", "Yasmine", "Al Manar", "Anfa Park", "Les Palmiers", "Nakhil", "Al Wifaq", "Riad Salam"]
+LOTISSEMENTS = ["Al Massira", "Al Amal", "Al Houda", "Attaqadoum", "Al Wifaq", "Oulfa", "Al Fath"]
+OLD_TOWN = {"Médina", "Derb Sultan", "Hassan", "Centre-ville"}
+
+
+def cosmetic_address(parcel_id: int, district: str) -> str:
+    r = random.Random(f"address-{parcel_id}")
+    road = r.choice(ROAD_NAMES)
+    number = r.randint(2, 96)
+    if district in OLD_TOWN:
+        return f"Derb {road}, n° {number}, rue {r.randint(1, 40)}, {district}"
+    style = r.random()
+    if style < 0.40:
+        return f"Résidence {r.choice(RESIDENCES)}, imm. {r.randint(1, 12)}, appt {r.randint(1, 24)}, bd {road}, {district}"
+    if style < 0.70:
+        return f"{number}, rue {road}, {district}"
+    if style < 0.90:
+        return f"Lot. {r.choice(LOTISSEMENTS)}, n° {r.randint(1, 320)}, {district}"
+    return f"{number}, avenue {road}, étage {r.randint(1, 5)}, {district}"
+
+
+def cosmetic_phone(raw: int) -> str:
+    digits = f"{raw:06d}"
+    return f"+212 000 {digits[:3]} {digits[3:]}"
 FAILURE_WEIGHTS = [(FailureReason.UNREACHABLE, 0.45), (FailureReason.POSTPONED, 0.30), (FailureReason.ABSENT, 0.25)]
 CLAIM_TEXTS = {
     "LATE": ("Le client signale un retard de plusieurs jours.", "Client recontacté, livraison replanifiée en priorité."),
@@ -301,8 +330,9 @@ def seed_database(conn: sqlite3.Connection, *, anchor: date, password: str, seed
                     sequence[f"{created_at:%y%m}"] += 1
                     tracking = f"SL{created_at:%y%m}-{sequence[f'{created_at:%y%m}']:05d}"
                     recipient = f"{rng.choice(FIRST_NAMES)} {chr(rng.randint(65, 90))}."
-                    phone = f"+212 000 {rng.randint(100000, 999999)}"
-                    address = f"{rng.randint(1, 180)}, rue {rng.choice(STREETS)}, {dname}"
+                    phone = cosmetic_phone(rng.randint(100000, 999999))
+                    rng.randint(1, 180), rng.choice(STREETS)  # keep the main random stream unchanged
+                    address = cosmetic_address(parcel_id, dname)
                     state: dict[str, Any] = {
                         "status": "CREATED", "attempts": 0, "courier_id": None, "run_id": None, "return_reason": None,
                         "received_at": None, "delivered_at": None, "return_decided_at": None, "returned_at": None,

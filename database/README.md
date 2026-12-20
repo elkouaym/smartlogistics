@@ -35,4 +35,4 @@ Migrations are applied in order by `python -m smartlogistics.manage init-db` and
 
 ## Demo data
 
-`python -m smartlogistics.manage init-db --reset --seed` generates 90 days of fictional activity in about two seconds: about 24,000 parcels, 1,500 runs, 30,000 stops, 250 claims and 200 expenses. Names are first name + initial, phone numbers use the unassigned `+212 000` range, and the generator is seeded for reproducibility. Three patterns are planted on purpose so the analytics have something to find (they are documented in [`docs/return-attribution.md`](../docs/return-attribution.md)).
+`python -m smartlogistics.manage init-db --reset --seed` generates 90 days of fictional activity in about two seconds: about 24,000 parcels, 1,500 runs, 30,000 stops, 250 claims and 200 expenses. Names are first name + initial, addresses follow Moroccan formats (résidence, lotissement, derb, boulevard), phone numbers use the unassigned `+212 000` range, and the generator is seeded for reproducibility. Three patterns are planted on purpose so the analytics have something to find (they are documented in [`docs/return-attribution.md`](../docs/return-attribution.md)).

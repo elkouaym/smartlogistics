@@ -320,9 +320,11 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Security issues: [SECURITY.md](SECURITY.
 
 [MIT](LICENSE). Fira Sans is distributed under the SIL Open Font License 1.1.
 
-## Built with AI assistance
+## Project ownership and AI assistance
 
-This project was produced in an AI-assisted workflow: Claude (Anthropic), working as a coding agent from a specification written by the author, carried out the analysis, design, code, tests and documentation. Every feature described here was executed and tested in that process; the measurements above come from real runs. The author directs the project and is responsible for reviewing and maintaining it.
+**Mohamed Elkouay** defined the project (scope, domain rules, the returns-analysis question, the roadmap and quality bar), directs it, reviews it and is responsible for maintaining it.
+
+The implementation was AI-assisted: Claude (Anthropic) was used as a coding assistant for the analysis, design, code, tests and documentation, working from the author's specification. Every feature described here was executed and tested, and the measurements above come from real runs. The first commits were made in that assistant session; later work is committed under the author's name with an `Assisted-by: Claude` trailer where the assistant helped.
 
 ## Author
 

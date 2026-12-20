@@ -1,0 +1,18 @@
+flowchart TD
+  A([Morning]) --> B["Check in parcels picked up from sellers<br/>(paste or scan tracking codes)"]
+  B --> C{"Parcels ready?<br/>RECEIVED or FAILED_ATTEMPT < 3"}
+  C -- yes --> D["Planning: parcels grouped by district,<br/>suggested courier, capacity bar"]
+  C -- no --> Z([Nothing to plan])
+  D --> E["Create runs (one per courier and day)"]
+  E --> F["Start runs: parcels out for delivery"]
+  F --> G([Courier delivers])
+  G --> H["Evening: pointage of every parcel<br/>delivered / failed / refused"]
+  H --> I["Enter cash handed in"]
+  I --> J{"Gap = declared − expected"}
+  J -- "≠ 0" --> K["Alert: cash gap to investigate"]
+  J -- "= 0" --> L["Run closed"]
+  K --> L
+  H --> M{"3rd failure or refusal?"}
+  M -- yes --> N["Return to seller (RETURNING)"]
+  M -- no --> C
+  L --> O["Dashboard and attribution updated"]

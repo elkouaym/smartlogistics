@@ -1,0 +1,30 @@
+sequenceDiagram
+  autonumber
+  actor D as Dispatcher
+  participant UI as React app
+  participant API as Flask API (/runs/{id}/close)
+  participant S as RunService
+  participant DB as SQLite
+  D->>UI: Check every parcel + enter cash handed in
+  UI->>API: POST {declared_cash_cents, stops[]} + X-CSRF-Token
+  API->>API: Authenticate cookie, verify CSRF, validate body (Pydantic)
+  API->>S: close_run(user, run_id, data)
+  S->>DB: BEGIN IMMEDIATE
+  S->>DB: Load run (must be IN_PROGRESS, in user's agency)
+  alt a parcel of the run is missing from stops
+    S-->>API: 422 MISSING_POINTAGE (tracking codes)
+  else all parcels checked
+    loop each stop
+      S->>S: check_transition(OUT_FOR_DELIVERY → target)
+      S->>DB: UPDATE parcel status and timestamps, INSERT history, UPDATE run_stop
+      opt 3rd failed attempt
+        S->>DB: UPDATE parcel → RETURNING (UNREACHABLE) + history
+      end
+    end
+    S->>S: expected = Σ COD of delivered, gap = declared − expected
+    S->>DB: UPDATE run → CLOSED (cash fields), INSERT audit_log
+    S->>DB: COMMIT
+    S-->>API: run + summary
+    API-->>UI: 200 JSON
+    UI-->>D: Summary, alert banner if gap ≠ 0
+  end

@@ -1,0 +1,24 @@
+sequenceDiagram
+  autonumber
+  actor U as User
+  participant UI as React app
+  participant API as Flask API
+  participant L as Login throttle
+  participant DB as SQLite
+  U->>UI: e-mail + password
+  UI->>API: POST /api/v1/auth/login (JSON)
+  API->>L: blocked(email, IP)?
+  alt 5 failures in 15 min
+    API-->>UI: 429 TOO_MANY_ATTEMPTS
+  else allowed
+    API->>DB: SELECT user by e-mail
+    API->>API: scrypt verify (constant time, dummy hash if unknown e-mail)
+    alt invalid
+      API->>L: register failure
+      API-->>UI: 401 INVALID_CREDENTIALS
+    else valid
+      API->>DB: UPDATE last_login_at, INSERT audit_log
+      API-->>UI: 200 user + Set-Cookie sl_session (JWT, HttpOnly, SameSite=Strict) + sl_csrf
+      Note over UI,API: Every later write sends header X-CSRF-Token = cookie sl_csrf
+    end
+  end

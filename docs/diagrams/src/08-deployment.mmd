@@ -1,0 +1,12 @@
+flowchart LR
+  user["Browser"] -- "HTTPS (reverse proxy in production)" --> c
+  subgraph host["Docker host"]
+    subgraph c["container smartlogistics:latest"]
+      g["gunicorn (2 workers)<br/>smartlogistics:create_app()"]
+      st["frontend/dist (built in a Node stage)"]
+    end
+    v[("volume sl-data<br/>/data/smartlogistics.db")]
+  end
+  g --> st
+  g --> v
+  ci["GitHub Actions<br/>tests · build · image"] -. builds .-> c

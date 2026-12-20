@@ -1,0 +1,85 @@
+erDiagram
+  AGENCIES ||--o{ SECTORS : has
+  AGENCIES ||--o{ COURIERS : employs
+  AGENCIES ||--o{ USERS : "scopes (non-admin)"
+  AGENCIES ||--o{ EXPENSES : records
+  AGENCIES ||--o{ DELIVERY_RUNS : organises
+  COURIERS ||--o{ COURIER_SECTORS : covers
+  SECTORS ||--o{ COURIER_SECTORS : "covered by"
+  SELLERS ||--o{ PARCELS : ships
+  CATEGORIES ||--o{ PARCELS : classifies
+  SECTORS ||--o{ PARCELS : "destination of"
+  COURIERS |o--o{ PARCELS : "last handled"
+  COURIERS ||--o{ DELIVERY_RUNS : drives
+  DELIVERY_RUNS ||--o{ RUN_STOPS : contains
+  PARCELS ||--o{ RUN_STOPS : "attempted in"
+  PARCELS ||--o{ PARCEL_STATUS_HISTORY : logs
+  PARCELS ||--o{ CLAIMS : "subject of"
+  USERS |o--o{ AUDIT_LOG : performs
+
+  AGENCIES { int id PK
+    text code UK
+    text name
+    text city }
+  SECTORS { int id PK
+    int agency_id FK
+    text name }
+  COURIERS { int id PK
+    int agency_id FK
+    text display_name
+    text vehicle }
+  COURIER_SECTORS { int courier_id PK,FK
+    int sector_id PK,FK
+    int priority }
+  SELLERS { int id PK
+    text name UK
+    int delivery_fee_cents
+    int return_fee_cents }
+  CATEGORIES { text code PK
+    text label }
+  PARCELS { int id PK
+    text tracking_code UK
+    int seller_id FK
+    int agency_id FK
+    int sector_id FK
+    int courier_id FK
+    text status
+    int attempts
+    int cod_amount_cents
+    text return_reason
+    text received_at }
+  DELIVERY_RUNS { int id PK
+    int courier_id FK
+    text run_date
+    text status
+    int expected_cash_cents
+    int declared_cash_cents
+    int cash_gap_cents }
+  RUN_STOPS { int run_id PK,FK
+    int parcel_id PK,FK
+    int attempt_no
+    text outcome
+    text failure_reason }
+  PARCEL_STATUS_HISTORY { int id PK
+    int parcel_id FK
+    text from_status
+    text to_status
+    text changed_at }
+  CLAIMS { int id PK
+    int parcel_id FK
+    text type
+    text status
+    text response_due_at }
+  EXPENSES { int id PK
+    int agency_id FK
+    text category
+    int amount_cents
+    text spent_on }
+  USERS { int id PK
+    text email UK
+    text role
+    int agency_id FK }
+  AUDIT_LOG { int id PK
+    int user_id FK
+    text action
+    text entity }

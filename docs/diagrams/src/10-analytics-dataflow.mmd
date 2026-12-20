@@ -1,0 +1,13 @@
+flowchart LR
+  P[("parcels<br/>+ history")] --> V["v_parcel_outcomes<br/>cohort by intake date"]
+  V --> K["SQL aggregates<br/>GROUP BY · HAVING · window functions"]
+  E[("expenses")] --> PR["Pro-rating by month<br/>(domain/profitability.py)"]
+  K --> KPI["KPI block + thresholds<br/>(domain/kpi.py, exact integer comparison)"]
+  PR --> FIN["Revenue · cost · margin"]
+  V --> F["Finalised parcels → pandas DataFrame"]
+  F --> A["Attribution<br/>SRR · z-test · chi-square · Wilson CI<br/>(domain/attribution.py)"]
+  KPI --> API["/api/v1/analytics/*"]
+  FIN --> API
+  A --> API
+  API --> UI["Dashboard · tables · charts"]
+  API --> X["Excel / PDF exports"]

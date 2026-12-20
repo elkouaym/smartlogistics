@@ -1,0 +1,22 @@
+flowchart TB
+  subgraph Browser
+    SPA["React 19 + TypeScript SPA<br/>pages · components · charts (SVG)"]
+  end
+  subgraph Server["Flask 3 application (Python 3.13)"]
+    WEB["web.py<br/>static assets + SPA fallback + security headers"]
+    API["api/ — controllers (blueprint /api/v1)<br/>Pydantic request schemas"]
+    AUTH["auth.py · security.py<br/>JWT cookie, CSRF, RBAC, throttling"]
+    SVC["services/ — use cases & transactions"]
+    DOM["domain/ — pure business rules<br/>state machine · KPI · profitability · attribution"]
+    REPO["repositories/ — SQL (parameterised)"]
+    EXP["exports/ — Excel (openpyxl), PDF (reportlab)"]
+  end
+  DB[("SQLite<br/>STRICT tables, FKs, CHECKs, views")]
+  SPA -- "fetch JSON, cookies" --> API
+  SPA -- "GET /, /assets/*" --> WEB
+  API --> AUTH
+  API --> SVC
+  SVC --> DOM
+  SVC --> REPO
+  SVC --> EXP
+  REPO --> DB

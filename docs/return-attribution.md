@@ -1,0 +1,38 @@
+# Return attribution: is it the courier or his parcels?
+
+## Question
+
+A courier shows a 27 % return rate against 17 % for the rest of the fleet. Is he delivering worse, or does he simply receive harder parcels — a seller whose orders are rarely confirmed, a district where customers often refuse?
+
+## Method
+
+Only **finalised** parcels of the period are used (delivered or returned). For courier *c*:
+
+1. **Raw gap.** Return rate of *c* versus all other couriers in scope, with a two-proportion z-test.
+2. **Mix-adjusted expectation (indirect standardisation).** For each parcel of *c*, take the return rate that *other* couriers obtain on comparable parcels, with a fallback when the benchmark is thin (fewer than 10 parcels):
+   `same district and same seller` → `same district` → `same seller` → `whole fleet`.
+   The sum of these probabilities is the **expected** number of returns *E*.
+3. **Standardised return ratio** `SRR = observed / expected`. SRR ≈ 1: the gap is explained by the mix. SRR > 1: the courier has more returns than colleagues on the same kind of parcels.
+4. **Significance.** Observed returns follow a Poisson-binomial distribution with variance Σ p(1 − p); the z-score `(observed − E) / √variance` gives a two-sided p-value.
+5. **Where the returns concentrate.** For each dimension (seller, district, category): the courier's rate per segment with a 95 % Wilson interval, the benchmark of other couriers in the same segment, expected and **excess returns**, and a chi-square test of independence (Cramér's V as effect size) after merging groups with expected counts below 5.
+
+## Verdicts
+
+| Code | Meaning |
+|---|---|
+| `INSUFFICIENT_DATA` | Fewer than 30 finalised parcels for the courier or the rest of the fleet |
+| `NO_EXCESS` | The courier's return rate is not above the fleet's |
+| `NOT_SIGNIFICANT` | Higher, but the raw gap is not significant (p ≥ 0.05) |
+| `EXPLAINED_BY_MIX` | Significant raw gap, but no significant excess once sellers and districts are accounted for |
+| `EXCESS_NOT_EXPLAINED` | Excess persists after adjustment (SRR > 1, p < 0.05) |
+
+## Correlation is not causation
+
+The analysis describes **associations**. Districts are not assigned to couriers at random, and unmeasured factors (delivery time slots, address quality, order confirmation by the seller, weather) can produce the same pattern. The interface always shows this warning. To establish a cause, run a controlled rotation of districts between couriers for two to four weeks and compare.
+
+## Demo data
+
+The seeded dataset is synthetic. Two patterns were planted on purpose so that the analysis has something to find; they are documented in `backend/smartlogistics/seed.py`:
+
+- one courier has a genuine excess of returns on every kind of parcel;
+- another courier works in two districts with frequent refusals and receives many parcels from a seller with poor order confirmation — his high raw rate is explained by the mix.

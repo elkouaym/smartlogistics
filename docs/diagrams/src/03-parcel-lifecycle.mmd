@@ -1,0 +1,19 @@
+stateDiagram-v2
+  direction LR
+  [*] --> CREATED : registered / imported
+  CREATED --> RECEIVED : check-in at agency (manual)
+  CREATED --> CANCELLED : cancelled before pickup (manual)
+  RECEIVED --> ASSIGNED : added to a run
+  RECEIVED --> RETURNING : seller cancels, damaged (manual)
+  ASSIGNED --> RECEIVED : removed from a planned run
+  ASSIGNED --> FAILED_ATTEMPT : removed from a planned run (attempts > 0)
+  ASSIGNED --> OUT_FOR_DELIVERY : run started (attempts + 1)
+  OUT_FOR_DELIVERY --> DELIVERED : pointage = delivered
+  OUT_FOR_DELIVERY --> FAILED_ATTEMPT : pointage = failed
+  OUT_FOR_DELIVERY --> RETURNING : pointage = refused
+  FAILED_ATTEMPT --> ASSIGNED : re-planned (attempts < 3)
+  FAILED_ATTEMPT --> RETURNING : 3rd failure (automatic) or manual decision
+  RETURNING --> RETURNED : handed back to seller (manual)
+  DELIVERED --> [*]
+  RETURNED --> [*]
+  CANCELLED --> [*]

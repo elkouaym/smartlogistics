@@ -1,0 +1,82 @@
+classDiagram
+  direction LR
+  class Agency {
+    +int id
+    +string code
+    +string name
+    +string city
+  }
+  class Sector {
+    +int id
+    +string name
+  }
+  class Courier {
+    +int id
+    +string displayName
+    +Vehicle vehicle
+    +bool active
+    +capacity() int
+  }
+  class Seller {
+    +int id
+    +string name
+    +Money deliveryFee
+    +Money returnFee
+  }
+  class Parcel {
+    +string trackingCode
+    +ParcelStatus status
+    +int attempts
+    +Money codAmount
+    +Money deliveryFee
+    +Money returnFee
+    +ReturnReason returnReason
+    +transitionTo(target, reason)
+  }
+  class DeliveryRun {
+    +date runDate
+    +RunStatus status
+    +Money expectedCash
+    +Money declaredCash
+    +cashGap() Money
+    +start()
+    +close(outcomes, declaredCash)
+  }
+  class RunStop {
+    +int attemptNo
+    +StopOutcome outcome
+    +FailureReason failureReason
+  }
+  class StatusChange {
+    +ParcelStatus from
+    +ParcelStatus to
+    +string reason
+    +datetime changedAt
+  }
+  class Claim {
+    +ClaimType type
+    +ClaimStatus status
+    +datetime responseDueAt
+    +isOverdue(now) bool
+  }
+  class Expense {
+    +ExpenseCategory category
+    +Money amount
+    +date spentOn
+  }
+  class User {
+    +string email
+    +Role role
+  }
+  Agency "1" *-- "many" Sector
+  Agency "1" o-- "many" Courier
+  Courier "many" -- "many" Sector : covers (priority)
+  Seller "1" --> "many" Parcel : ships
+  Sector "1" --> "many" Parcel : destination
+  Parcel "1" *-- "many" StatusChange : history
+  DeliveryRun "1" *-- "many" RunStop
+  RunStop "many" --> "1" Parcel
+  Courier "1" --> "many" DeliveryRun
+  Parcel "1" --> "many" Claim
+  Agency "1" --> "many" Expense
+  User "many" --> "0..1" Agency : scoped to

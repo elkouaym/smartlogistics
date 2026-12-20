@@ -1,0 +1,28 @@
+flowchart LR
+  admin(["Network director<br/>ADMIN"])
+  manager(["Agency manager<br/>MANAGER"])
+  dispatcher(["Dispatcher<br/>DISPATCHER"])
+  seller(["Seller (external)"])
+
+  subgraph SL["SmartLogistics"]
+    uc1["Sign in"]
+    uc2["Register / import parcels"]
+    uc3["Check parcels in at the agency"]
+    uc4["Plan a delivery run"]
+    uc5["Start a run"]
+    uc6["Close a run: pointage + cash"]
+    uc7["Decide a return / hand back to seller"]
+    uc8["Handle claims (48 h target)"]
+    uc9["Record expenses"]
+    uc10["Dashboard and performance tables"]
+    uc11["Return attribution per courier"]
+    uc12["Profitability per seller / agency"]
+    uc13["Export Excel / PDF"]
+    uc14["Anonymise a recipient"]
+  end
+
+  dispatcher --- uc1 & uc2 & uc3 & uc4 & uc5 & uc6 & uc7 & uc8 & uc10
+  manager --- uc1 & uc9 & uc10 & uc11 & uc12 & uc13
+  admin --- uc1 & uc10 & uc11 & uc12 & uc13 & uc14
+  seller -. "sends a CSV file" .-> uc2
+  manager -. "inherits dispatcher use cases" .-> dispatcher

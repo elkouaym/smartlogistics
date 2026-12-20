@@ -170,6 +170,14 @@ smartlogistics/
 - Node.js 22 and npm
 - Optional: Docker with Compose; Chromium for the end-to-end tests (`python -m playwright install chromium`)
 
+### Quick start (one command)
+
+```bash
+bash scripts/setup.sh && bash scripts/run.sh      # Windows PowerShell: scripts\setup.ps1 then scripts\run.ps1
+```
+
+The scripts create the virtual environment, install the Python and npm dependencies (including three.js for the sign-in illustration), build the interface and load the demo data. The manual steps below do the same thing.
+
 ### Installation
 
 ```bash

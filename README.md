@@ -125,7 +125,7 @@ stateDiagram-v2
 
 ## Database Schema
 
-14 STRICT tables, 17 indexes, 2 analytics views; money in integer centimes, local Moroccan time. Table-by-table description and seven reference queries (window functions, `RANK()`, `PARTITION BY`) in [`database/`](database/README.md).
+14 STRICT business tables plus a STRICT migration ledger, 17 indexes, 2 analytics views; money in integer centimes, local Moroccan time. Table-by-table description and seven reference queries (window functions, `RANK()`, `PARTITION BY`) in [`database/`](database/README.md).
 
 ```mermaid
 erDiagram

@@ -17,4 +17,4 @@ First release.
 - Roles: network director, agency manager, dispatcher, with agency scope and no financial data for dispatchers.
 - Light and dark themes, responsive layout from 390 px, keyboard navigation, privacy policy, terms and legal notice.
 - Demo data generator (90 days, about 24,000 parcels) with planted patterns.
-- 115 backend tests, 17 end-to-end and accessibility tests, 7 frontend unit tests, OpenAPI 3.1 document, UML diagrams.
+- 120 backend tests, 17 end-to-end and accessibility tests, 7 frontend unit tests, OpenAPI 3.1 document, UML diagrams.

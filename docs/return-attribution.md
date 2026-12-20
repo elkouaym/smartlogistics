@@ -19,13 +19,18 @@ Only **finalised** parcels of the period are used (delivered or returned). For c
 
 ## Verdicts
 
+Rules are applied in this order:
+
 | Code | Meaning |
 |---|---|
 | `INSUFFICIENT_DATA` | Fewer than 30 finalised parcels for the courier or the rest of the fleet |
-| `NO_EXCESS` | The courier's return rate is not above the fleet's |
-| `NOT_SIGNIFICANT` | Higher, but the raw gap is not significant (p ≥ 0.05) |
-| `EXPLAINED_BY_MIX` | Significant raw gap, but no significant excess once sellers and districts are accounted for |
-| `EXCESS_NOT_EXPLAINED` | Excess persists after adjustment (SRR > 1, p < 0.05) |
+| `EXCESS_NOT_EXPLAINED` | Excess persists after adjustment (SRR > 1, p < 0.05). Checked first, so a courier whose easy districts make his raw rate look normal is still flagged |
+| `NO_EXCESS` | The courier's raw return rate is not above the fleet's, and no adjusted excess |
+| `NOT_SIGNIFICANT` | Higher raw rate, but the raw gap is not significant (p ≥ 0.05) |
+| `EXPLAINED_BY_MIX` | Significant raw gap, no significant adjusted excess, and the parcel mix explains at least half of the gap |
+| `TO_CONFIRM` | Significant raw gap that the mix does not explain, but the adjusted excess is not significant yet: widen the period before concluding |
+
+On the demo data over 30 days this gives one `EXCESS_NOT_EXPLAINED` (Karim T., ratio 1.86), two `EXPLAINED_BY_MIX` (Hamza B. and Soufiane B.) and one `TO_CONFIRM` (Zakaria M., ratio 1.46, p = 0.07); over 90 days Zakaria M.'s ratio falls to 1.15 and the gap is explained by his portfolio, as the "widen the period" advice suggests.
 
 ## Correlation is not causation
 

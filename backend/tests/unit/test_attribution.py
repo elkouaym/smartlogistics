@@ -98,3 +98,33 @@ def test_result_is_json_serialisable() -> None:
 def test_missing_columns_are_reported() -> None:
     with pytest.raises(ValueError, match="Missing columns"):
         analyze_courier(pd.DataFrame({"courier_id": [1], "is_return": [0]}), 1)
+
+
+def test_easy_portfolio_does_not_hide_an_excess() -> None:
+    # Sector 1 returns 30 % for everybody, sector 2 only 5 %. Courier 1 mostly serves the easy sector 2,
+    # so his raw rate looks better than the fleet, yet he returns 12 % of sector 2 parcels.
+    frame = _frame(
+        _rows(1, 1, 40, 12), _rows(1, 2, 400, 48),
+        _rows(2, 1, 300, 90), _rows(2, 2, 100, 5),
+        _rows(3, 1, 300, 90), _rows(3, 2, 100, 5),
+    )
+    result = analyze_courier(frame, 1)
+    assert result["return_rate"] < result["fleet"]["return_rate"]
+    assert result["adjusted"]["srr"] > 1.5 and result["adjusted"]["p_value"] < 0.01
+    assert result["verdict"]["code"] == "EXCESS_NOT_EXPLAINED"
+    assert "paraît normal" in result["verdict"]["text"]
+
+
+def test_unexplained_gap_without_enough_evidence_is_to_confirm() -> None:
+    # Courier 1 works a district that other couriers barely serve (30 reference parcels): the raw gap
+    # is clear, the parcel mix does not explain it, but the adjusted excess is too uncertain to conclude.
+    frame = _frame(
+        _rows(1, 3, 300, 75),
+        _rows(2, 1, 400, 48),
+        _rows(3, 2, 400, 48), _rows(3, 3, 30, 4),
+    )
+    result = analyze_courier(frame, 1)
+    assert result["raw_test"]["p_value"] < 0.001
+    assert result["adjusted"]["p_value"] >= 0.05
+    assert result["adjusted"]["explained_share"] < 0.5
+    assert result["verdict"]["code"] == "TO_CONFIRM"

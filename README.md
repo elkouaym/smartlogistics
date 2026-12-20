@@ -241,8 +241,8 @@ Results on 20 December 2026:
 
 | Suite | Result |
 |---|---|
-| Backend unit and API tests (pytest) | 118 passed |
-| Backend line coverage (`scripts/line_coverage.py`, Python `sys.monitoring`) | 93.8 % of 3,959 executable lines |
+| Backend unit and API tests (pytest) | 120 passed |
+| Backend line coverage (`scripts/line_coverage.py`, Python `sys.monitoring`) | 93.8 % of 3,974 executable lines |
 | Static types (mypy, strict options) | no issues in 52 files |
 | Frontend unit tests (node:test) | 7 passed |
 | End-to-end journeys (Playwright, Chromium) | 14 passed — sign-in, every page, phone and tablet layouts, role restrictions, parcel history, plan → start → close a run, missing check refused, returns analysis, claim workflow, dark theme, skip link, exports |
@@ -288,7 +288,7 @@ Bundle: 99 KiB of JavaScript and 6 KiB of CSS after gzip; three font files of ab
 
 | Challenge | Solution |
 |---|---|
-| The first version of the returns analysis flagged a courier whose districts were simply difficult, and reported significant results on tiny reference groups. | Reference rates now fall back from district × seller to district, seller and agency when a group has fewer than 30 parcels, broader levels use only the parcels not yet matched, and the test variance includes the uncertainty of the reference. The planted patterns are now recovered: one courier with a real excess (ratio 1.86), one explained by his portfolio (about 0.9). |
+| The first version of the returns analysis flagged a courier whose districts were simply difficult, and reported significant results on tiny reference groups. | Reference rates now fall back from district × seller to district, seller and agency when a group has fewer than 30 parcels, broader levels use only the parcels not yet matched, and the test variance includes the uncertainty of the reference. The planted patterns are now recovered: one courier with a real excess (ratio 1.86), one explained by his portfolio (about 0.9). A later review found two wording problems — an easy portfolio could hide an excess behind a normal raw rate, and "explained by the portfolio" was shown even when the mix explained little — so the adjusted test now runs first and a `TO_CONFIRM` verdict covers unexplained but not yet significant gaps. |
 | Rolling 7-day alerts turned six couriers red. | A courier alert now requires the **lower bound** of the Wilson 95 % interval to exceed the red threshold, so small samples no longer trigger alerts. |
 | "Delivery rate for a month" is ambiguous and recent days look bad. | Cohort definition by intake date, documented edge cases, an "open" share shown everywhere, unsettled days greyed out in charts. |
 | An SQL query failed with an ambiguous column only on the seller dimension. | Found by exercising every endpoint on the demo data; all revenue expressions are now built with an explicit table alias. |

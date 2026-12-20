@@ -10,4 +10,5 @@ For each finalised parcel of the courier, take the return rate of the other cour
 
 ## Consequences
 - In the demo data the method separates a courier with a genuine excess (ratio 1.86) from one whose high raw rate is explained by his districts (ratio about 0.9).
+- The adjusted test is evaluated before the raw comparison, so an easy portfolio cannot hide an excess; an unexplained gap that is not yet significant is reported as "to confirm" rather than attributed to the portfolio.
 - Below 30 finalised parcels no verdict is given. Details and planted test patterns: [`docs/return-attribution.md`](../../return-attribution.md).

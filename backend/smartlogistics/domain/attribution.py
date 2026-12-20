@@ -53,7 +53,10 @@ VERDICT_TITLES: Final = {
     "NOT_SIGNIFICANT": ("Écart non significatif", "neutral"),
     "EXPLAINED_BY_MIX": ("Écart expliqué par le portefeuille", "warning"),
     "EXCESS_NOT_EXPLAINED": ("Excès non expliqué par le portefeuille", "critical"),
+    "TO_CONFIRM": ("Écart à confirmer", "warning"),
 }
+# Below this share of the raw gap explained by the parcel mix, the mix is not called the explanation.
+MIN_EXPLAINED_SHARE: Final = 0.5
 
 
 def _fr(value: float, digits: int = 1) -> str:
@@ -328,10 +331,26 @@ def analyze_courier(frame: pd.DataFrame, courier_id: int, courier_name: str | No
     contributors = _contributors(dimensions)
     result["contributors"] = contributors
 
-    if rate <= fleet_rate:
+    explained = result["adjusted"]["explained_share"]
+    if srr is not None and srr > 1 and p_adj < ALPHA:
+        # Checked first: an easy portfolio can hide an excess behind a normal-looking raw rate.
+        context = (
+            f"Son taux brut ({_pct(rate)}) paraît normal face aux autres livreurs ({_pct(fleet_rate)}), "
+            "mais ses vendeurs et secteurs devraient donner moins de retours. "
+            if rate <= fleet_rate
+            else ""
+        )
+        verdict = _verdict(
+            "EXCESS_NOT_EXPLAINED",
+            f"{context}À vendeurs et secteurs comparables, on attendait {_fr(expected, 1)} retours ; {r} ont été "
+            f"observés (ratio {_fr(srr, 2)}, {_p(p_adj)}). L'écart persiste quel que soit le portefeuille : un "
+            "facteur propre à la tournée ou au livreur est probable, à vérifier sur le terrain.",
+        )
+    elif rate <= fleet_rate:
         verdict = _verdict(
             "NO_EXCESS",
-            f"Taux de retour de {_pct(rate)}, inférieur ou égal à celui des autres livreurs ({_pct(fleet_rate)}).",
+            f"Taux de retour de {_pct(rate)}, inférieur ou égal à celui des autres livreurs ({_pct(fleet_rate)}), "
+            f"et rien d'anormal à portefeuille comparable (ratio {_fr(srr, 2) if srr is not None else '—'}).",
         )
     elif p_raw >= ALPHA:
         verdict = _verdict(
@@ -339,14 +358,7 @@ def analyze_courier(frame: pd.DataFrame, courier_id: int, courier_name: str | No
             f"{_pct(rate)} contre {_pct(fleet_rate)} pour les autres livreurs, mais l'écart reste compatible "
             f"avec le hasard ({_p(p_raw)}).",
         )
-    elif srr is not None and srr > 1 and p_adj < ALPHA:
-        verdict = _verdict(
-            "EXCESS_NOT_EXPLAINED",
-            f"À vendeurs et secteurs comparables, on attendait {_fr(expected, 1)} retours ; {r} ont été observés "
-            f"(ratio {_fr(srr, 2)}, {_p(p_adj)}). L'écart persiste quel que soit le portefeuille : un facteur "
-            "propre à la tournée ou au livreur est probable, à vérifier sur le terrain.",
-        )
-    else:
+    elif explained is not None and explained >= MIN_EXPLAINED_SHARE:
         top = ""
         if contributors:
             first = contributors[0]
@@ -359,7 +371,16 @@ def analyze_courier(frame: pd.DataFrame, courier_id: int, courier_name: str | No
             "EXPLAINED_BY_MIX",
             f"Le taux brut ({_pct(rate)}) dépasse celui des autres livreurs ({_pct(fleet_rate)}), mais à vendeurs "
             f"et secteurs comparables on attendait {_pct(expected_rate)} (ratio ajusté {ratio_text}, {_p(p_adj)}). "
-            f"L'écart vient surtout des vendeurs et secteurs qui lui sont confiés.{top}",
+            f"Le portefeuille explique {_pct(explained)} de l'écart.{top}",
+        )
+    else:
+        ratio_text = _fr(srr, 2) if srr is not None else "—"
+        verdict = _verdict(
+            "TO_CONFIRM",
+            f"Le taux brut ({_pct(rate)}) dépasse nettement celui des autres livreurs ({_pct(fleet_rate)}) et le "
+            f"portefeuille n'explique pas l'écart (attendu {_pct(expected_rate)}, ratio {ratio_text}), mais après "
+            f"ajustement l'excès n'est pas statistiquement établi ({_p(p_adj)}). Élargissez la période avant de "
+            "conclure.",
         )
     result["verdict"] = verdict
     return _clean(result)

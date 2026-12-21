@@ -50,7 +50,7 @@ export function LoginPage() {
           <span className="brand-mark"><BrandMark size={20} /></span>
           <span className="brand-name">SmartLogistics</span>
         </div>
-        <div className="stack" style={{ gap: 20 }}>
+        <div className="stack login-side-body" style={{ gap: 20 }}>
           <h1>Livraisons, retours et caisse, agence par agence.</h1>
           <p>Suivez chaque colis payé à la livraison, préparez les tournées, rapprochez la caisse des livreurs et comprenez d'où viennent les retours.</p>
           <div className="login-scene-slot"><LoginScene /></div>

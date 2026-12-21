@@ -15,6 +15,8 @@ export function LoginPage() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [showForm, setShowForm] = useState(false);
+  const [showPw, setShowPw] = useState(false);
 
   useEffect(() => {
     document.title = "Connexion — SmartLogistics";
@@ -43,42 +45,45 @@ export function LoginPage() {
     void run("form", () => login(email.trim(), password));
   };
 
+  const demo = Boolean(meta?.demo_mode && meta.demo_accounts.length);
+  const formOpen = showForm || !demo;
+
   return (
     <div className="login">
       <div className="login-side">
-        <div className="row" style={{ gap: 12 }}>
-          <span className="brand-mark"><BrandMark size={32} /></span>
-          <span className="brand-name">SmartLogistics</span>
+        <div className="login-top">
+          <div className="row" style={{ gap: 12 }}>
+            <span className="brand-mark"><BrandMark size={32} /></span>
+            <span className="brand-name">SmartLogistics</span>
+          </div>
+          <Link to="/presentation" className="login-pres-link">Découvrir le projet</Link>
         </div>
         <div className="stack login-side-body" style={{ gap: 20 }}>
           <h1>Livraisons, retours et caisse, agence par agence.</h1>
-          <p>Suivez chaque colis payé à la livraison, préparez les tournées, rapprochez la caisse des livreurs et comprenez d'où viennent les retours.</p>
-          <div className="login-scene-slot"><LoginScene /></div>
-          <div className="login-label" aria-label="Seuils de pilotage utilisés">
-            <div>
-              <div className="k">Livraison visée</div>
-              <div className="v">&gt; 75 %</div>
-            </div>
-            <div>
-              <div className="k">Retours tolérés</div>
-              <div className="v">&lt; 10 %</div>
-            </div>
-            <div>
-              <div className="k">Réponse aux réclamations</div>
-              <div className="v">48 h</div>
-            </div>
+          <p>Suivez chaque colis payé à la livraison, préparez les tournées et comprenez d'où viennent les retours.</p>
+          <div className="login-scene-slot">
+            <LoginScene />
+            <ul className="login-chips" aria-label="Seuils de pilotage utilisés">
+              <li><span className="k">Livraison visée</span><span className="v">&gt; 75 %</span></li>
+              <li><span className="k">Retours tolérés</span><span className="v">&lt; 10 %</span></li>
+              <li><span className="k">Réponse aux réclamations</span><span className="v">48 h</span></li>
+            </ul>
           </div>
         </div>
-        <p className="small">Projet de démonstration : toutes les données sont fictives. <Link to="/presentation" className="login-pres-link">Découvrir le projet</Link></p>
+        <ul className="login-trust">
+          <li>Données fictives</li>
+          <li>Aucun traceur</li>
+          <li>Code ouvert sur GitHub</li>
+        </ul>
       </div>
       <main className="login-main" id="main">
         <div className="login-card">
           <div className="stack" style={{ gap: 6 }}>
             <h2 id="page-title" tabIndex={-1} style={{ fontSize: 24 }}>Connexion</h2>
-            {meta?.demo_mode ? <p className="muted">Choisissez un profil pour découvrir l'application, ou connectez-vous avec vos identifiants.</p> : null}
+            <p className="muted">{demo ? "Essayez l'application avec un profil de démonstration, sans mot de passe." : "Connectez-vous avec vos identifiants."}</p>
           </div>
-          {meta?.demo_mode && meta.demo_accounts.length ? (
-            <div className="demo-accounts" role="group" aria-label="Comptes de démonstration">
+          {demo && meta ? (
+            <div className="demo-accounts" role="group" aria-label="Profils de démonstration">
               {meta.demo_accounts.map((account) => (
                 <button
                   key={account.email}
@@ -96,22 +101,37 @@ export function LoginPage() {
               ))}
             </div>
           ) : null}
-          {meta?.demo_mode ? <div className="divider">ou avec vos identifiants</div> : null}
-          <form className="stack" onSubmit={submit} noValidate>
-            <Field label="Adresse e-mail">
-              {(p) => <input {...p} className="input" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />}
-            </Field>
-            <Field label="Mot de passe">
-              {(p) => <input {...p} className="input" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />}
-            </Field>
-            {error ? <Callout tone="crit" icon="alert">{error}</Callout> : null}
-            <Button type="submit" variant="primary" busy={busy === "form"} disabled={busy !== null && busy !== "form"}>Se connecter</Button>
-          </form>
-          <nav className="row small" aria-label="Informations légales" style={{ gap: 16 }}>
-            <Link to="/confidentialite">Confidentialité</Link>
-            <Link to="/conditions">Conditions d'utilisation</Link>
+          {demo ? (
+            <>
+              <div className="divider">ou</div>
+              <button type="button" className="login-disclose" aria-expanded={formOpen} aria-controls="login-form" onClick={() => setShowForm((v) => !v)}>
+                Se connecter avec une adresse e-mail
+                <span aria-hidden="true">{formOpen ? "−" : "+"}</span>
+              </button>
+            </>
+          ) : null}
+          {error && !formOpen ? <Callout tone="crit" icon="alert">{error}</Callout> : null}
+          {formOpen ? (
+            <form id="login-form" className="stack" onSubmit={submit} noValidate>
+              <Field label="Adresse e-mail">
+                {(p) => <input {...p} className="input" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />}
+              </Field>
+              <Field label="Mot de passe">
+                {(p) => (
+                  <div className="pw">
+                    <input {...p} className="input" type={showPw ? "text" : "password"} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+                    <button type="button" className="pw-toggle" aria-pressed={showPw} onClick={() => setShowPw((v) => !v)}>{showPw ? "Masquer" : "Afficher"}</button>
+                  </div>
+                )}
+              </Field>
+              {error ? <Callout tone="crit" icon="alert">{error}</Callout> : null}
+              <Button type="submit" variant="primary" busy={busy === "form"} disabled={busy !== null && busy !== "form"}>Se connecter</Button>
+            </form>
+          ) : null}
+          <p className="small login-legal">
+            En continuant, vous acceptez les <Link to="/conditions">conditions d'utilisation</Link> et la <Link to="/confidentialite">politique de confidentialité</Link>.{" "}
             <Link to="/mentions-legales">Mentions légales</Link>
-          </nav>
+          </p>
         </div>
       </main>
     </div>

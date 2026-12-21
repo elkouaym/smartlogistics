@@ -501,7 +501,7 @@ dialog.dialog.drawer[open] { animation: slide var(--t-med) ease-out; }
   .login-card { gap: var(--s4); }
 }
 @media (min-width: 900px) and (max-height: 760px) {
-  .login-side > p:not(.small) { display: none; }
+  .login-side-body > p { display: none; }
   .login-label { padding: var(--s3); }
   .login-label .v { font-size: 18px; }
   .login-card { gap: var(--s3); }
@@ -515,4 +515,31 @@ dialog.dialog.drawer[open] { animation: slide var(--t-med) ease-out; }
   .dash-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); }
   .dash-grid > .column:first-child { display: contents; }
   .dash-grid .column { gap: var(--s4); }
+}
+
+/* login restructure (inspired by common SaaS patterns: value line, product visual with chips, profile-first access) */
+.login-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); }
+.login-pres-link { font-size: 14px; }
+.login-side-body { min-width: 0; }
+.login-scene-slot { position: relative; }
+.login-chips { list-style: none; margin: 0; padding: 0; position: absolute; left: 12px; bottom: 12px; display: flex; gap: 8px; flex-wrap: wrap; max-width: calc(100% - 24px); }
+.login-chips li { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border-radius: 8px; background: rgba(22, 33, 43, .94); border: 1px solid #3a4852; color: #e4ebef; box-shadow: 0 6px 16px rgba(0, 0, 0, .28); }
+.login-chips .k { font-size: 12px; color: #b9c6cf; }
+.login-chips .v { font-size: 18px; font-weight: 600; line-height: 1.1; }
+.login-scene-pause { top: 8px; right: 8px; bottom: auto; }
+.login-trust { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); color: #b9c6cf; font-size: 14px; }
+.login-trust li::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #ff7a1a; margin-right: 8px; vertical-align: middle; }
+.login-disclose { display: flex; justify-content: space-between; align-items: center; min-height: 44px; width: 100%; padding: 0 var(--s3); background: transparent; color: var(--ink); border: 1px solid var(--control); border-radius: var(--r-control); font: inherit; font-weight: 500; cursor: pointer; }
+.login-disclose:hover { border-color: var(--brand); }
+.login-legal { color: var(--ink-2); max-width: 46ch; }
+.pw { position: relative; display: flex; }
+.pw .input { padding-right: 96px; }
+.pw-toggle { position: absolute; right: 4px; top: 4px; bottom: 4px; padding: 0 12px; background: transparent; border: 0; border-radius: 6px; color: var(--brand); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.pw-toggle:hover { background: var(--brand-tint); }
+@media (min-width: 900px) and (max-height: 760px) {
+  .login-chips li { padding: 6px 10px; }
+  .login-chips .v { font-size: 16px; }
+}
+@media (max-width: 899px) {
+  .login-chips { display: none; }
 }

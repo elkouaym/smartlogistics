@@ -339,7 +339,7 @@ dialog.dialog.drawer[open] { animation: slide var(--t-med) ease-out; }
 @media (min-width: 900px) { .login-scene-slot { display: block; } }
 
 .login { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
-.login-side { background: var(--ink); color: #e4ebef; padding: var(--s7) var(--s6); display: flex; flex-direction: column; justify-content: space-between; gap: var(--s6); }
+.login-side { background: #16212b; color: #e4ebef; padding: var(--s7) var(--s6); display: flex; flex-direction: column; justify-content: space-between; gap: var(--s6); }
 .login-side h1 { font-size: 34px; line-height: 1.15; max-width: 16ch; }
 .login-side p { color: #a3b2bd; max-width: 46ch; }
 .login-label { border: 1px solid #3a4852; border-top: 3px solid #e4ebef; border-radius: 2px 6px 6px 2px; padding: var(--s4); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); max-width: 460px; }

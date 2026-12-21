@@ -160,6 +160,7 @@ export async function createScene(canvas, { vanUrl, parcelsUrl, quality = 'high'
   const van = vanG.scene; van.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material && o.material.envMapIntensity !== undefined) o.material.envMapIntensity = 1.0; } });
   const vanRoot = new THREE.Group(); vanRoot.add(van); scene.add(vanRoot);
   const wheels = {}; van.traverse(o => { if (o.name && o.name.startsWith('wheel_')) wheels[o.name.slice(6)] = o; });
+  const spinOf = {}; for (const k of Object.keys(wheels)) { let sp = null; wheels[k].children.forEach(c => { if (!sp && c.name && c.name.startsWith('spin')) sp = c; }); spinOf[k] = sp; }
   const blob = (() => { const c = cv(256, 128), g = c.getContext('2d'); const gr = g.createRadialGradient(128, 64, 8, 128, 64, 120); gr.addColorStop(0, 'rgba(10,14,18,.5)'); gr.addColorStop(.55, 'rgba(10,14,18,.2)'); gr.addColorStop(1, 'rgba(10,14,18,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 128); const t = new THREE.CanvasTexture(c); const m = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 4.0), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = 0.012; return m; })();
   vanRoot.add(blob);
 
@@ -189,7 +190,7 @@ export async function createScene(canvas, { vanUrl, parcelsUrl, quality = 'high'
   function update(time) {
     const loop = (L / speed) + 2; const tt = time % loop; const u = Math.min(tt * speed / L, 0.955);
     const { p, t } = place(u); const dist = Math.min(tt * speed, L * 0.955);
-    for (const k of Object.keys(wheels)) { const sp = wheels[k].getObjectByName('spin'); if (sp) sp.rotation.z = (k.endsWith('L') ? -1 : 1) * dist / 0.37; }
+    for (const k of Object.keys(wheels)) { const sp = spinOf[k]; if (sp) sp.rotation.z = (k.endsWith('L') ? -1 : 1) * dist / 0.37; }
     if (anim.chev) anim.chev.offset.x = -(time * 1.1) % 1;
     if (anim.ring) { const k = (time * 0.7) % 1; anim.ring.scale.setScalar(1 + k * 3.2); anim.ring.material.opacity = 0.42 * (1 - k); }
     if (casa) casa.update(time);
@@ -215,7 +216,7 @@ export async function createScene(canvas, { vanUrl, parcelsUrl, quality = 'high'
   function setSize(w, h) { renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
   function render(time, view = 'hero', fixedU) {
     let s;
-    if (fixedU !== undefined) { const { p, t } = place(fixedU); const dist = fixedU * L; s = { p, t, u: fixedU, tt: 0, loop: 1 }; for (const k of Object.keys(wheels)) { const sp = wheels[k].getObjectByName('spin'); if (sp) sp.rotation.z = (k.endsWith('L') ? -1 : 1) * dist / 0.37; } update_lights(p); if (casa) casa.update(time); if (anim.chev) anim.chev.offset.x = -(time * 1.1) % 1; pins.forEach(o => { o.m.position.y = 0.18 + Math.sin(time * 2.2 + o.ph) * 0.1; }); if (anim.ring) { const k = (time * 0.7) % 1; anim.ring.scale.setScalar(1 + k * 3.2); anim.ring.material.opacity = 0.42 * (1 - k); } }
+    if (fixedU !== undefined) { const { p, t } = place(fixedU); const dist = fixedU * L; s = { p, t, u: fixedU, tt: 0, loop: 1 }; for (const k of Object.keys(wheels)) { const sp = spinOf[k]; if (sp) sp.rotation.z = (k.endsWith('L') ? -1 : 1) * dist / 0.37; } update_lights(p); if (casa) casa.update(time); if (anim.chev) anim.chev.offset.x = -(time * 1.1) % 1; pins.forEach(o => { o.m.position.y = 0.18 + Math.sin(time * 2.2 + o.ph) * 0.1; }); if (anim.ring) { const k = (time * 0.7) % 1; anim.ring.scale.setScalar(1 + k * 3.2); anim.ring.material.opacity = 0.42 * (1 - k); } }
     else s = update(time);
     (views[view] || views.hero)(s, time); if (cam.aspect < 1.15) { const k = Math.min(2.3, 1.15 / cam.aspect); cam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * k)); } cam.updateProjectionMatrix(); renderer.render(scene, cam); return s;
   }

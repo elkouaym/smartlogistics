@@ -49,7 +49,7 @@ function Sidebar({ open, onNavigate }: { open: boolean; onNavigate: () => void }
   return (
     <aside className="sidebar" data-open={open} aria-label="Navigation principale">
       <Link to="/" className="brand">
-        <span className="brand-mark"><BrandMark size={20} /></span>
+        <span className="brand-mark"><BrandMark size={32} /></span>
         <span>
           <span className="brand-name">SmartLogistics</span>
           <span className="brand-sub" style={{ display: "block" }}>{user.agency_name ?? "Réseau complet"}</span>

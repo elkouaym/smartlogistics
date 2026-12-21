@@ -47,7 +47,7 @@ export function LoginPage() {
     <div className="login">
       <div className="login-side">
         <div className="row" style={{ gap: 12 }}>
-          <span className="brand-mark"><BrandMark size={20} /></span>
+          <span className="brand-mark"><BrandMark size={32} /></span>
           <span className="brand-name">SmartLogistics</span>
         </div>
         <div className="stack login-side-body" style={{ gap: 20 }}>

@@ -82,11 +82,13 @@ export function Icon({ name, size = 20, title, className }: IconProps) {
   );
 }
 
-export function BrandMark({ size = 20 }: { size?: number }) {
+export function BrandMark({ size = 32 }: { size?: number }) {
   return (
-    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" aria-hidden="true">
-      <path d="M5 8.5 12 5l7 3.5v8L12 20l-7-3.5z" />
-      <path d="M5 8.5 12 12l7-3.5M12 12v8" />
+    <svg viewBox="0 0 48 48" width={size} height={size} aria-hidden="true">
+      <rect width="48" height="48" rx="11" fill="#0b5d6b" />
+      <path d="M32 10H20a7 7 0 0 0 0 14h8a7 7 0 0 1 0 14H16" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="34.5" cy="10" r="4" fill="#fff" />
+      <circle cx="13" cy="38" r="5" fill="#ff7a1a" />
     </svg>
   );
 }

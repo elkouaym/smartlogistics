@@ -79,7 +79,7 @@ function PublicShell({ children }: { children: ReactNode }) {
       <a href="#main" className="skip-link">Aller au contenu</a>
       <header className="public-head">
         <Link to="/" className="brand" title="Retour à la connexion">
-          <span className="brand-mark"><BrandMark size={20} /></span>
+          <span className="brand-mark"><BrandMark size={32} /></span>
           <span className="brand-name">SmartLogistics</span>
         </Link>
         <Link to="/" className="btn btn-secondary">Se connecter</Link>

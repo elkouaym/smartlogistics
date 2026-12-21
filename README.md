@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/brand/logo-horizontal-clair.png" alt="SmartLogistics" width="360"></p>
+
 # SmartLogistics
 
 **Delivery operations platform for cash-on-delivery couriers: parcels, daily runs, end-of-day cash checks, returns analysis and profitability — agency by agency.**

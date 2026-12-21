@@ -107,7 +107,7 @@ table { border-collapse: collapse; width: 100%; }
 .shell { min-height: 100vh; display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); background: linear-gradient(to right, var(--surface) calc(var(--sidebar) - 1px), var(--rule) calc(var(--sidebar) - 1px), var(--rule) var(--sidebar), transparent var(--sidebar)); }
 .sidebar { position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--surface); border-right: 1px solid var(--rule); display: flex; flex-direction: column; padding: var(--s4) var(--s3); gap: var(--s4); }
 .brand { display: flex; align-items: center; gap: var(--s2); padding: var(--s1) var(--s2) var(--s3); border-bottom: 1px solid var(--rule); color: var(--ink); text-decoration: none; }
-.brand-mark { width: 32px; height: 32px; border-radius: 6px; background: var(--brand); color: var(--on-brand); display: grid; place-items: center; flex: none; }
+.brand-mark { width: 32px; height: 32px; display: grid; place-items: center; flex: none; }
 .brand-name { font-weight: 600; font-size: 17px; letter-spacing: -0.01em; }
 .brand-sub { font-size: 13px; color: var(--ink-2); line-height: 1.2; }
 .nav-group { display: flex; flex-direction: column; gap: 2px; }

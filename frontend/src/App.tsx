@@ -17,6 +17,7 @@ import { LoginPage } from "./pages/LoginPage";
 import { AgenciesPage, CouriersPage, SellersPage } from "./pages/NetworkPages";
 import { ParcelsPage } from "./pages/ParcelsPage";
 import { ReturnAnalysisPage } from "./pages/ReturnAnalysisPage";
+import { PresentationPage } from "./pages/PresentationPage";
 import { RunDetailPage } from "./pages/RunDetailPage";
 import { RunsPage } from "./pages/RunsPage";
 import { SettingsPage } from "./pages/SettingsPage";
@@ -44,6 +45,7 @@ const ROUTES: Route[] = [
   { pattern: "/agences", title: "Agences et secteurs", render: () => <AgenciesPage /> },
   { pattern: "/depenses", title: "Dépenses", render: () => <ExpensesPage /> },
   { pattern: "/parametres", title: "Paramètres", render: () => <SettingsPage /> },
+  { pattern: "/presentation", title: "Présentation", public: true, render: () => <PresentationPage /> },
   { pattern: "/confidentialite", title: "Confidentialité", public: true, render: () => <PrivacyPage /> },
   { pattern: "/conditions", title: "Conditions d'utilisation", public: true, render: () => <TermsPage /> },
   { pattern: "/mentions-legales", title: "Mentions légales", public: true, render: () => <LegalNoticePage /> },

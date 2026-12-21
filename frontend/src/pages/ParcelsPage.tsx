@@ -410,6 +410,7 @@ export function ParcelsPage() {
   const initialQ = location.search.get("q") ?? "";
   const [allDates, setAllDates] = useState(location.search.has("status") || initialQ !== "");
   const [search, setSearch] = useState(initialQ);
+  const [moreFilters, setMoreFilters] = useState(false);
   const [q, setQ] = useState(initialQ);
   const [filters, setFilters] = useState({ sector_id: "", seller_id: "", courier_id: "", category: "" });
   const [page, setPage] = useState(1);
@@ -461,7 +462,7 @@ export function ParcelsPage() {
       />
       <Panel flush>
         <form
-          className="filters"
+          className={moreFilters ? "filters" : "filters filters-folded"}
           role="search"
           onSubmit={(event) => {
             event.preventDefault();
@@ -471,6 +472,9 @@ export function ParcelsPage() {
           <Field label="Rechercher" className="wide" hint="Code de suivi, destinataire ou vendeur">
             {(p) => <input {...p} className="input input-compact" type="search" value={search} onChange={(e) => setSearch(e.target.value)} onBlur={() => setQ(search.trim())} />}
           </Field>
+          <button type="button" className="filters-toggle" aria-expanded={moreFilters} onClick={() => setMoreFilters((v) => !v)}>
+            {moreFilters ? "Masquer les filtres" : "Plus de filtres"}
+          </button>
           <Field label="Statut">
             {(p) => (
               <select {...p} className="select select-compact" value={statusParam ?? ""} onChange={(e) => setStatusParam(e.target.value || null)}>

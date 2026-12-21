@@ -69,7 +69,7 @@ export function LoginPage() {
             </div>
           </div>
         </div>
-        <p className="small">Projet de démonstration : toutes les données sont fictives.</p>
+        <p className="small">Projet de démonstration : toutes les données sont fictives. <Link to="/presentation" className="login-pres-link">Découvrir le projet</Link></p>
       </div>
       <main className="login-main" id="main">
         <div className="login-card">

@@ -78,7 +78,7 @@ function AgencyPicker() {
 export function RunsPage() {
   const user = useUser();
   const reference = useReference();
-  const { agencyId: filterAgency } = useFilters();
+  const { agencyId: filterAgency, setAgencyId } = useFilters();
   const toast = useToast();
   const [dateParam, setDateParam] = useSearchParam("date");
   const date = dateParam && /^\d{4}-\d{2}-\d{2}$/.test(dateParam) ? dateParam : reference.today;
@@ -95,6 +95,11 @@ export function RunsPage() {
     setCourierId("");
     setProblem(null);
   }, [date, agencyId]);
+
+  // A network-wide admin has no agency yet: open the first one instead of an empty page (still changeable in the top bar).
+  useEffect(() => {
+    if (user.role === "ADMIN" && filterAgency === null && reference.agencies.length > 0) setAgencyId(reference.agencies[0]!.id);
+  }, [user.role, filterAgency, reference.agencies, setAgencyId]);
 
   const readOnly = date < reference.today;
   const courier = data?.couriers.find((c) => String(c.id) === courierId);

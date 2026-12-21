@@ -164,7 +164,7 @@ export async function createScene(canvas, { vanUrl, parcelsUrl, quality = 'high'
   const blob = (() => { const c = cv(256, 128), g = c.getContext('2d'); const gr = g.createRadialGradient(128, 64, 8, 128, 64, 120); gr.addColorStop(0, 'rgba(10,14,18,.5)'); gr.addColorStop(.55, 'rgba(10,14,18,.2)'); gr.addColorStop(1, 'rgba(10,14,18,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 128); const t = new THREE.CanvasTexture(c); const m = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 4.0), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = 0.012; return m; })();
   vanRoot.add(blob);
 
-  const parcels = parG.scene; parcels.scale.setScalar(1.9); parcels.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  const parcels = parG.scene; parcels.scale.setScalar(2.2); parcels.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   let casa = null;
   const dest = route.getPointAt(1); const parcelsRoot = new THREE.Group(); parcelsRoot.add(parcels); parcelsRoot.position.copy(PARCELS_POS); parcelsRoot.rotation.y = 0.5; if (mode === 'map') { scene.add(parcelsRoot); casa = buildCasa(scene, { hq }); }
   const pbl = blob.clone(); pbl.scale.set(0.42, 0.55, 1); pbl.position.set(parcelsRoot.position.x, 0.012, parcelsRoot.position.z); if (mode === 'map') scene.add(pbl);
@@ -177,6 +177,7 @@ export async function createScene(canvas, { vanUrl, parcelsUrl, quality = 'high'
     anim.dest = p1;
   }
 
+  const SPIN_VISUAL = 0.55; // rotation visuelle réduite : évite l'effet « roue de chariot » (sens inversé / arrêt apparent) à 30-60 images/s
   const speed = 6.0, tmp = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   function place(u) {
     u = Math.min(Math.max(u, 0), 0.999);
@@ -190,7 +191,7 @@ export async function createScene(canvas, { vanUrl, parcelsUrl, quality = 'high'
   function update(time) {
     const loop = (L / speed) + 2; const tt = time % loop; const u = Math.min(tt * speed / L, 0.955);
     const { p, t } = place(u); const dist = Math.min(tt * speed, L * 0.955);
-    for (const k of Object.keys(wheels)) { const sp = spinOf[k]; if (sp) sp.rotation.z = (k.endsWith('L') ? -1 : 1) * dist / 0.37; }
+    for (const k of Object.keys(wheels)) { const sp = spinOf[k]; if (sp) sp.rotation.z = (k.endsWith('L') ? -1 : 1) * dist * SPIN_VISUAL / 0.37; }
     if (anim.chev) anim.chev.offset.x = -(time * 1.1) % 1;
     if (anim.ring) { const k = (time * 0.7) % 1; anim.ring.scale.setScalar(1 + k * 3.2); anim.ring.material.opacity = 0.42 * (1 - k); }
     if (casa) casa.update(time);
@@ -216,7 +217,7 @@ export async function createScene(canvas, { vanUrl, parcelsUrl, quality = 'high'
   function setSize(w, h) { renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
   function render(time, view = 'hero', fixedU) {
     let s;
-    if (fixedU !== undefined) { const { p, t } = place(fixedU); const dist = fixedU * L; s = { p, t, u: fixedU, tt: 0, loop: 1 }; for (const k of Object.keys(wheels)) { const sp = spinOf[k]; if (sp) sp.rotation.z = (k.endsWith('L') ? -1 : 1) * dist / 0.37; } update_lights(p); if (casa) casa.update(time); if (anim.chev) anim.chev.offset.x = -(time * 1.1) % 1; pins.forEach(o => { o.m.position.y = 0.18 + Math.sin(time * 2.2 + o.ph) * 0.1; }); if (anim.ring) { const k = (time * 0.7) % 1; anim.ring.scale.setScalar(1 + k * 3.2); anim.ring.material.opacity = 0.42 * (1 - k); } }
+    if (fixedU !== undefined) { const { p, t } = place(fixedU); const dist = fixedU * L; s = { p, t, u: fixedU, tt: 0, loop: 1 }; for (const k of Object.keys(wheels)) { const sp = spinOf[k]; if (sp) sp.rotation.z = (k.endsWith('L') ? -1 : 1) * dist * SPIN_VISUAL / 0.37; } update_lights(p); if (casa) casa.update(time); if (anim.chev) anim.chev.offset.x = -(time * 1.1) % 1; pins.forEach(o => { o.m.position.y = 0.18 + Math.sin(time * 2.2 + o.ph) * 0.1; }); if (anim.ring) { const k = (time * 0.7) % 1; anim.ring.scale.setScalar(1 + k * 3.2); anim.ring.material.opacity = 0.42 * (1 - k); } }
     else s = update(time);
     (views[view] || views.hero)(s, time); if (cam.aspect < 1.15) { const k = Math.min(2.3, 1.15 / cam.aspect); cam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * k)); } cam.updateProjectionMatrix(); renderer.render(scene, cam); return s;
   }

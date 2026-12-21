@@ -6,7 +6,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 
 // Voie de droite de l'avenue (roulage à droite), puis virage à droite dans la rue qui mène au parc.
 export const ROUTE = [[-44, -5.1], [10.4, -5.1], [10.4, 24]];
-export const PARCELS_POS = new THREE.Vector3(3.4, 0, 21);
+export const PARCELS_POS = new THREE.Vector3(15.7, 0, 20.5);
 const SIDE = { x0: 8.8, x1: 15.2 };               // rue perpendiculaire (vers le parc)
 const GAPS = [[-29.4, -22.6], [26.6, 33.4]];       // rues entre les immeubles du nord
 

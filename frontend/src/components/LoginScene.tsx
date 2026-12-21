@@ -58,7 +58,7 @@ function LoginSceneCanvas() {
       if (!api) return;
       const { width, height } = wrap.getBoundingClientRect();
       if (width < 2 || height < 2) return;
-      api.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      api.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       api.setSize(width, height);
       draw();
     };

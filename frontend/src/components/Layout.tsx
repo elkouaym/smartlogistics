@@ -158,7 +158,6 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
       <span className="menu-btn">
         <IconButton icon="menu" label="Ouvrir le menu" onClick={onMenu} />
       </span>
-      {reference.demo_mode ? <span className="demo-flag">Données de démonstration</span> : null}
       <div className="topbar-filters">
         <PeriodControl />
         {user.role === "ADMIN" ? (

@@ -157,7 +157,7 @@ export function DashboardPage() {
           {fmtPct(openShare)} des colis de la période sont encore en cours : les taux des derniers jours ne sont pas définitifs.
         </Callout>
       ) : null}
-      <div className="grid-3-1">
+      <div className="grid-3-1 dash-grid">
         <div className="column">
           <Panel title="Résultat des colis par jour de prise en charge" description="Livrés, retournés et encore en cours.">
             {series.error ? <ErrorState error={series.error} onRetry={series.reload} /> : null}

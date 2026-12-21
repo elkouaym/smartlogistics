@@ -509,3 +509,10 @@ dialog.dialog.drawer[open] { animation: slide var(--t-med) ease-out; }
   .login-card .demo-account .tiny { display: none; }
   .login-main .field { gap: 2px; }
 }
+
+/* dashboard: three columns so the key view fits one screen on wide desktops */
+@media (min-width: 1280px) {
+  .dash-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); }
+  .dash-grid > .column:first-child { display: contents; }
+  .dash-grid .column { gap: var(--s4); }
+}

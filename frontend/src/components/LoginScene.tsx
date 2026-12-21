@@ -74,7 +74,7 @@ function LoginSceneCanvas() {
           Promise.resolve("/models/van/van.gltf"),
           Promise.resolve("/models/parcels/parcels.gltf"),
         ]);
-        const created = await createScene(canvas, { vanUrl: van, parcelsUrl: parcels, quality: "low", mode: "map" });
+        const created = await createScene(canvas, { vanUrl: van, parcelsUrl: parcels, quality: "high", mode: "map" });
         if (dead) { created.renderer.dispose(); return; }
         api = created;
         canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); playing = false; setStatus("unsupported"); });

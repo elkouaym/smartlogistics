@@ -155,6 +155,8 @@ export async function createScene(canvas, { vanUrl, parcelsUrl, quality = 'high'
   // modèles
   const loader = new GLTFLoader();
   const [vanG, parG] = await Promise.all([loader.loadAsync(vanUrl), loader.loadAsync(parcelsUrl)]);
+  const maxAniso = renderer.capabilities.getMaxAnisotropy();
+  for (const root of [vanG.scene, parG.scene]) root.traverse(o => { if (o.isMesh && o.material) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap']) { const t = o.material[k]; if (t) { t.anisotropy = maxAniso; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; } } });
   const van = vanG.scene; van.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material && o.material.envMapIntensity !== undefined) o.material.envMapIntensity = 1.0; } });
   const vanRoot = new THREE.Group(); vanRoot.add(van); scene.add(vanRoot);
   const wheels = {}; van.traverse(o => { if (o.name && o.name.startsWith('wheel_')) wheels[o.name.slice(6)] = o; });
@@ -169,10 +171,8 @@ export async function createScene(canvas, { vanUrl, parcelsUrl, quality = 'high'
   // épingles
   const pins = [];
   if (mode === 'map') {
-    const pd = pinMesh(1.5, ORANGE); const p1 = route.getPointAt(1); pd.position.set(p1.x, 0, p1.z); scene.add(pd); pins.push({ m: pd, ph: 0 });
+    const p1 = route.getPointAt(1);
     const ps = pinMesh(1.0, 0x2a3037); const p2 = route.getPointAt(0.56); ps.position.set(p2.x - 2.0, 0, -1.2); scene.add(ps); pins.push({ m: ps, ph: 1.7 });
-    const ringMat = new THREE.MeshBasicMaterial({ color: ORANGE, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide });
-    const ring = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.0, 64), ringMat); ring.rotation.x = -Math.PI / 2; ring.position.set(p1.x, 0.09, p1.z); scene.add(ring); anim.ring = ring;
     anim.dest = p1;
   }
 
